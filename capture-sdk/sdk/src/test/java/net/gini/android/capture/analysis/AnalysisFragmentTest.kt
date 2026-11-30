@@ -351,14 +351,14 @@ class AnalysisFragmentTest {
                 val sheet = fragment.requireActivity().supportFragmentManager
                     .findFragmentByTag("WarningBottomSheet") as WarningBottomSheet
 
-                // Then: primary = "Proceed Anyway" continues the flow
+                // Then: primary = "Proceed anyway" continues the flow
                 sheet.dialog?.findViewById<View>(R.id.primary_button)?.performClick()
                 Truth.assertThat(proceeded.get()).isTrue()
                 verify(cancelListener, never()).onCancelFlow()
                 // Complete the pending dismissal before showing the sheet again
                 fragment.requireActivity().supportFragmentManager.executePendingTransactions()
 
-                // And: secondary = "Cancel Transfer" cancels the transaction
+                // And: secondary = "Cancel transfer" cancels the transaction
                 fragment.showWarning(WarningType.PAYMENT_DUE_DATE, "13.08.2026") {}
                 fragment.requireActivity().supportFragmentManager.executePendingTransactions()
                 Shadows.shadowOf(Looper.getMainLooper()).idle()
@@ -385,14 +385,14 @@ class AnalysisFragmentTest {
                 val sheet = fragment.requireActivity().supportFragmentManager
                     .findFragmentByTag("WarningBottomSheet") as WarningBottomSheet
 
-                // Then: primary = "Cancel Transfer" cancels the transaction
+                // Then: primary = "Cancel transfer" cancels the transaction
                 sheet.dialog?.findViewById<View>(R.id.primary_button)?.performClick()
                 verify(cancelListener).onCancelFlow()
                 Truth.assertThat(proceeded.get()).isFalse()
                 // Complete the pending dismissal before showing the sheet again
                 fragment.requireActivity().supportFragmentManager.executePendingTransactions()
 
-                // And: secondary = "Proceed Anyway" continues the flow
+                // And: secondary = "Proceed anyway" continues the flow
                 fragment.showWarning(WarningType.DOCUMENT_MARKED_AS_PAID, null) {
                     proceeded.set(true)
                 }
@@ -407,8 +407,8 @@ class AnalysisFragmentTest {
     }
 
     /**
-     * Requirements 6 + 7 — for the scheduled payment state the primary CTA is "Schedule Payment"
-     * (hand-off) and the secondary is "Proceed Anyway". Neither CTA cancels the transaction.
+     * Requirements 6 + 7 — for the scheduled payment state the primary CTA is "Schedule payment"
+     * (hand-off) and the secondary is "Proceed anyway". Neither CTA cancels the transaction.
      */
     @Test
     fun `wires schedule to primary CTA and proceed to secondary CTA for SCHEDULE_PAYMENT warning`() {
@@ -429,7 +429,7 @@ class AnalysisFragmentTest {
                 val sheet = fragment.requireActivity().supportFragmentManager
                     .findFragmentByTag("WarningBottomSheet") as WarningBottomSheet
 
-                // Then: primary = "Schedule Payment" hands off, without proceeding or cancelling
+                // Then: primary = "Schedule payment" hands off, without proceeding or cancelling
                 sheet.dialog?.findViewById<View>(R.id.primary_button)?.performClick()
                 Truth.assertThat(scheduled.get()).isTrue()
                 Truth.assertThat(proceeded.get()).isFalse()
@@ -437,7 +437,7 @@ class AnalysisFragmentTest {
                 // Complete the pending dismissal before showing the sheet again
                 fragment.requireActivity().supportFragmentManager.executePendingTransactions()
 
-                // And: secondary = "Proceed Anyway" continues the flow
+                // And: secondary = "Proceed anyway" continues the flow
                 scheduled.set(false)
                 fragment.showWarning(
                     WarningType.SCHEDULE_PAYMENT,

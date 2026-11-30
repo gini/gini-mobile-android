@@ -351,7 +351,7 @@ internal class AnalysisScreenPresenterExtension(
      * recreated while that is open.
      */
     internal enum class PendingSavingAction {
-        /** Continue the pay-now flow — "Proceed Anyway", and every state that has no other CTA. */
+        /** Continue the pay-now flow — "Proceed anyway", and every state that has no other CTA. */
         PROCEED,
 
         /** Hand the extractions to the bank app — the scheduled payment state's primary CTA. */
@@ -433,7 +433,7 @@ internal class AnalysisScreenPresenterExtension(
                     },
                     {
                         // The invoice is saved locally first, exactly like the due date state's
-                        // "Proceed Anyway", and only then handed off to the bank app.
+                        // "Proceed anyway", and only then handed off to the bank app.
                         handleSaveInvoicesLocally(
                             mIsInvoiceSavingEnabled,
                             false,

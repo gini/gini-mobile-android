@@ -46,7 +46,7 @@ public enum WarningType {
     /**
      * Scheduled payment state of the due date bottom sheet. Shares its title with
      * {@link #PAYMENT_DUE_DATE} (both read "Your invoice is due on &lt;date&gt;.") and offers
-     * "Schedule Payment" as the primary CTA, which hands the extractions back to the bank app
+     * "Schedule payment" as the primary CTA, which hands the extractions back to the bank app
      * instead of continuing the pay-now flow.
      */
     SCHEDULE_PAYMENT(

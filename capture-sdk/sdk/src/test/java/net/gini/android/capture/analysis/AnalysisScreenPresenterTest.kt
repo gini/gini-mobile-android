@@ -1386,7 +1386,7 @@ class AnalysisScreenPresenterTest {
             verify(mView).showWarning(eq(WarningType.PAYMENT_DUE_DATE), any(), onProceedCaptor.capture(), anyOrNull())
         }
 
-        // When the user taps "Proceed Anyway"
+        // When the user taps "Proceed anyway"
         onProceedCaptor.lastValue.run()
 
         // Then
@@ -1502,7 +1502,7 @@ class AnalysisScreenPresenterTest {
             verify(mView).showWarning(eq(WarningType.DOCUMENT_MARKED_AS_CREDIT_NOTE), anyOrNull(), onProceedCaptor.capture(), anyOrNull())
         }
 
-        // When the user taps "Proceed Anyway"
+        // When the user taps "Proceed anyway"
         onProceedCaptor.lastValue.run()
 
         // Then
@@ -1890,7 +1890,7 @@ class AnalysisScreenPresenterTest {
             verify(mView).showWarning(eq(WarningType.SCHEDULE_PAYMENT), any(), any(), onScheduleCaptor.capture())
         }
 
-        // When the user taps "Schedule Payment"
+        // When the user taps "Schedule payment"
         onScheduleCaptor.lastValue.run()
 
         // Then
@@ -1917,7 +1917,7 @@ class AnalysisScreenPresenterTest {
             verify(mView).showWarning(eq(WarningType.SCHEDULE_PAYMENT), any(), onProceedCaptor.capture(), any())
         }
 
-        // When the user taps "Proceed Anyway"
+        // When the user taps "Proceed anyway"
         onProceedCaptor.lastValue.run()
 
         // Then
@@ -2089,7 +2089,7 @@ class AnalysisScreenPresenterTest {
             verify(mView).showWarning(eq(WarningType.PAYMENT_DUE_DATE), any(), onProceedCaptor.capture(), anyOrNull())
         }
 
-        // When the user taps "Proceed Anyway"
+        // When the user taps "Proceed anyway"
         onProceedCaptor.lastValue.run()
 
         // Then
@@ -2107,7 +2107,7 @@ class AnalysisScreenPresenterTest {
             verify(mView).showWarning(eq(WarningType.DOCUMENT_MARKED_AS_PAID), anyOrNull(), onProceedCaptor.capture(), anyOrNull())
         }
 
-        // When the user taps "Proceed Anyway"
+        // When the user taps "Proceed anyway"
         onProceedCaptor.lastValue.run()
 
         // Then
@@ -2125,7 +2125,7 @@ class AnalysisScreenPresenterTest {
             verify(mView).showWarning(eq(WarningType.SCHEDULE_PAYMENT), any(), any(), onScheduleCaptor.capture())
         }
 
-        // When the user taps "Schedule Payment"
+        // When the user taps "Schedule payment"
         onScheduleCaptor.lastValue.run()
 
         // Then
@@ -2491,7 +2491,7 @@ class AnalysisScreenPresenterTest {
             verify(mView).showWarning(eq(WarningType.SCHEDULE_PAYMENT), any(), any(), onScheduleCaptor.capture())
         }
 
-        // When the user taps "Schedule Payment"
+        // When the user taps "Schedule payment"
         onScheduleCaptor.lastValue.run()
 
         // Then
@@ -2500,7 +2500,7 @@ class AnalysisScreenPresenterTest {
     }
 
     /**
-     * Requirement 7 — "Proceed Anyway" on the scheduled payment state behaves exactly like the
+     * Requirement 7 — "Proceed anyway" on the scheduled payment state behaves exactly like the
      * due date state's proceed action.
      */
     @Test
@@ -2515,7 +2515,7 @@ class AnalysisScreenPresenterTest {
             verify(mView).showWarning(eq(WarningType.SCHEDULE_PAYMENT), any(), onProceedCaptor.capture(), any())
         }
 
-        // When the user taps "Proceed Anyway"
+        // When the user taps "Proceed anyway"
         onProceedCaptor.lastValue.run()
 
         // Then
@@ -2525,7 +2525,7 @@ class AnalysisScreenPresenterTest {
 
     /**
      * Requirement from product (Valentina): the schedule CTA must save the invoice
-     * locally first, exactly like the due date state's "Proceed Anyway", and only hand off to the
+     * locally first, exactly like the due date state's "Proceed anyway", and only hand off to the
      * bank app afterwards.
      *
      * **Fails when reverted**: if the schedule CTA calls `proceedWithSchedulePayment` directly
@@ -2544,7 +2544,7 @@ class AnalysisScreenPresenterTest {
             verify(mView).showWarning(eq(WarningType.SCHEDULE_PAYMENT), any(), any(), onScheduleCaptor.capture())
         }
 
-        // When the user taps "Schedule Payment"
+        // When the user taps "Schedule payment"
         onScheduleCaptor.lastValue.run()
 
         // Then saving is requested first, tagged with the CTA so it survives a recreation, and
@@ -2564,7 +2564,7 @@ class AnalysisScreenPresenterTest {
      */
     @Test
     fun `resuming after invoice saving should hand off to schedule payment, not pay now`() {
-        // Given the user tapped "Schedule Payment" with invoice saving enabled
+        // Given the user tapped "Schedule payment" with invoice saving enabled
         configurationProvider.update { it.copy(isPaymentScheduleHintEnabled = true) }
         val dueDate = LocalDate.now().plusDays(10)
         val extractions = dueHintExtractions(dueDate.toString())
@@ -2589,7 +2589,7 @@ class AnalysisScreenPresenterTest {
     }
 
     /**
-     * The pay-now path must be unchanged: "Proceed Anyway" still saves and then continues with
+     * The pay-now path must be unchanged: "Proceed anyway" still saves and then continues with
      * `onExtractionsAvailable`.
      */
     @Test
@@ -2651,7 +2651,7 @@ class AnalysisScreenPresenterTest {
      */
     @Test
     fun `schedule payment survives a recreation while invoice saving is in progress`() {
-        // Given the user tapped "Schedule Payment" and the screen was recreated mid-saving
+        // Given the user tapped "Schedule payment" and the screen was recreated mid-saving
         configurationProvider.update { it.copy(isPaymentScheduleHintEnabled = true) }
         val dueDate = LocalDate.now().plusDays(10)
         val extractions = dueHintExtractions(dueDate.toString())
@@ -2673,7 +2673,7 @@ class AnalysisScreenPresenterTest {
     }
 
     /**
-     * Same recreation, but the user had tapped "Proceed Anyway". The pay-now path must still win —
+     * Same recreation, but the user had tapped "Proceed anyway". The pay-now path must still win —
      * this is the behavior that existed before the scheduled payment state.
      */
     @Test

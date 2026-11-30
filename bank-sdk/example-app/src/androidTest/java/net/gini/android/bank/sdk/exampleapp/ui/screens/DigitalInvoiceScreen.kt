@@ -59,7 +59,7 @@ class DigitalInvoiceScreen {
         val onboardingScreenButton = device.findObject(
             UiSelector()
                 .className("android.widget.Button")
-                .text("Get Started")
+                .text("Get started")
                 .resourceId(AppResources.resId("done_button"))
         )
         return onboardingScreenButton.waitForExists(ONBOARDING_TIMEOUT)
@@ -69,7 +69,7 @@ class DigitalInvoiceScreen {
         val onboardingScreenButton = device.findObject(
             UiSelector()
                 .className("android.widget.Button")
-                .text("Get Started")
+                .text("Get started")
                 .resourceId(AppResources.resId("done_button"))
         )
         if (onboardingScreenButton.waitForExists(ONBOARDING_TIMEOUT) && onboardingScreenButton.isClickable) {

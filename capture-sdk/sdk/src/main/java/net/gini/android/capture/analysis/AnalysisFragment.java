@@ -273,17 +273,17 @@ public class AnalysisFragment extends Fragment implements FragmentImplCallback,
                                                             @Nullable Runnable onSchedule) {
         switch (type) {
             case PAYMENT_DUE_DATE:
-                // Primary: "Proceed Anyway", secondary: "Cancel Transfer"
+                // Primary: "Proceed anyway", secondary: "Cancel transfer"
                 return makeWarningListener(onProceed, this::cancelTransaction);
             case SCHEDULE_PAYMENT:
-                // Primary: "Schedule Payment" hands off to the bank app, secondary: "Proceed
-                // Anyway". Falling back to onProceed keeps the sheet operable if a caller omits
+                // Primary: "Schedule payment" hands off to the bank app, secondary: "Proceed
+                // anyway". Falling back to onProceed keeps the sheet operable if a caller omits
                 // the schedule action rather than leaving the primary CTA dead.
                 return makeWarningListener(
                         onSchedule != null ? onSchedule : onProceed, onProceed);
             case DOCUMENT_MARKED_AS_PAID:
             default:
-                // Primary: "Cancel Transfer", secondary: "Proceed Anyway"
+                // Primary: "Cancel transfer", secondary: "Proceed anyway"
                 return makeWarningListener(this::cancelTransaction, onProceed);
         }
     }

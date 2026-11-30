@@ -64,10 +64,10 @@ class SchedulePaymentBottomSheetTests : WarningBottomSheetTestBase() {
     }
 
     /**
-     * R12: the "Schedule Payment" primary CTA finishes the flow with
+     * R12: the "Schedule payment" primary CTA finishes the flow with
      * CaptureResult.SchedulePayment — asserted via the scheduled-payment indicator on the
      * extraction screen. Landing on the extraction screen alone would not distinguish
-     * this from "Proceed Anyway".
+     * this from "Proceed anyway".
      */
     @Test
     fun test4_schedulePaymentButtonShowsScheduledPaymentIndicator() {
@@ -87,7 +87,7 @@ class SchedulePaymentBottomSheetTests : WarningBottomSheetTestBase() {
     }
 
     /**
-     * R13: the "Proceed Anyway" secondary CTA continues as a pay-now Success — the
+     * R13: the "Proceed anyway" secondary CTA continues as a pay-now Success — the
      * scheduled-payment indicator must NOT be shown.
      */
     @Test

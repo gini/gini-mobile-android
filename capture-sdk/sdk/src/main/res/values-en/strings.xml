@@ -14,7 +14,7 @@
     <string name="gc_menu_item_help_button_content_description">Help</string>
     <string name="gc_menu_item_close_button_content_description">Close</string>
     <string name="gc_camera_error_no_permission">We need access to your camera to enable you to capture your invoices</string>
-    <string name="gc_camera_error_no_permission_button_title">Give Access</string>
+    <string name="gc_camera_error_no_permission_button_title">Give access</string>
     <string name="gc_camera_image_stack_subtitle">Pages</string>
     <string name="gc_camera_document_import_subtitle">Files</string>
     <string name="gc_document_error_multi_page_limit_review_pages_button">Overview of pages</string>
@@ -43,7 +43,7 @@
     <string name="gc_noresults_retake_images">Retake images</string>
     <string name="gc_noresults_enter_manually">Enter manually</string>
 
-    <string name="gc_error_back_to_camera">Back To Camera</string>
+    <string name="gc_error_back_to_camera">Back to camera</string>
     <string name="gc_error_enter_manually">Enter manually</string>
     <string name="gc_error_upload_title">There was a problem with the upload</string>
     <string name="gc_error_upload_text">The document couldn’t be accepted. Please check if the image is sharp, the document contains payment information and has the right file type.</string>
@@ -97,15 +97,15 @@
     <string name="gc_supported_format_single_page_as_jpeg_png_gif">1-sided photos of format jpeg, png or gif</string>
     <string name="gc_supported_format_pdf">PDF documents of up to 10 pages</string>
     <string name="gc_supported_format_qr_code">QR codes</string>
-    <string name="gc_supported_format_e_invoices">E-Invoices: XRechnung (XML), ZUGFeRD (PDF)</string>
+    <string name="gc_supported_format_e_invoices">E-invoices: XRechnung (XML), ZUGFeRD (PDF)</string>
     <string name="gc_unsupported_format_handwriting">Handwriting</string>
     <string name="gc_unsupported_format_photos_of_screens">Photos of monitors or screens</string>
     <string name="gc_supported_format_section_header">Supported formats</string>
     <string name="gc_unsupported_format_section_header">Not supported formats</string>
     <string name="gc_file_import_section_1_title">1. Select an invoice</string>
-    <string name="gc_file_import_section_1_body">To do so, please select a PDF invoice from within your email app, PDF viewer or another app on your smartphone. To redirect the file to the Banking App, use the “Share” button.</string>
+    <string name="gc_file_import_section_1_body">To do so, please select a PDF invoice from within your email app, PDF viewer or another app on your smartphone. To redirect the file to the banking app, use the “Share” button.</string>
     <string name="gc_file_import_section_2_title">2. Import to app</string>
-    <string name="gc_file_import_section_2_body">Please select your Banking App from the list to start the analysis and transfer process.</string>
+    <string name="gc_file_import_section_2_body">Please select your banking app from the list to start the analysis and transfer process.</string>
 
     <string name="gc_file_import_default_app_dialog_message">The app opens every %1$s by default. To clear this setting tap on “Clear defaults” and follow these steps:\n\nTap “Advanced” > “Open by default” > “Clear defaults”. If you don\'t see “Advanced”, tap “Open by default” > “Clear defaults”.</string>
     <string name="gc_file_import_default_app_dialog_positive_button">Clear defaults</string>
@@ -119,7 +119,7 @@
     <string name="gc_skip_two_lines">Skip</string>
     <string name="gc_next">Next</string>
     <string name="gc_tip">Tip:\u0020</string>
-    <string name="gc_get_started">Get Started</string>
+    <string name="gc_get_started">Get started</string>
     <string name="gc_onboarding_viewpager_content_description">Onboarding</string>
     <string name="gc_onboarding_page_indicator_active_content_description">Active page indicator for page %1$d</string>
     <string name="gc_onboarding_page_indicator_inactive_content_description">Inactive page indicator for page %1$d</string>
@@ -132,7 +132,7 @@
     <string name="gc_snackbar_dismiss">Dismiss</string>
     <string name="gc_back_button_description">Back</string>
     <string name="gc_first_illustration_description">Activate share function. Therefore select file and press share button, represented as a square with the arrow pointing up.</string>
-    <string name="gc_second_illustration_description">Select Banking App from the list to start the analysis process.</string>
+    <string name="gc_second_illustration_description">Select banking app from the list to start the analysis process.</string>
     <string name="gc_photos_of_monitors_or_screens">Photos of monitors or screens</string>
     <string name="gc_camera_flash_on_subtitle">On</string>
     <string name="gc_camera_flash_off_subtitle">Off</string>
@@ -220,9 +220,9 @@
     <string name="gc_proceed_anyway">Proceed anyway</string>
     <string name="gc_document_marked_paid_title">Document marked as paid</string>
     <string name="gc_document_marked_paid_desc">This document states that it has already been paid. Please check the note in the document to be sure.</string>
-    <string name="gc_document_marked_credit_note_title">Credit Note Warning</string>
+    <string name="gc_document_marked_credit_note_title">Credit note warning</string>
     <string name="gc_document_marked_credit_note_desc">It seems you submitted a credit note instead of a regular invoice. You might want to check your document mentioning “Gutschrift” or if the amount is negative.</string>
-    <string name="gc_warning_title_dialog">Warning Dialog</string>
+    <string name="gc_warning_title_dialog">Warning dialog</string>
     <string name="gc_warning_icon_content_description">Warning icon</string>
     <!--   endregion -->
 
@@ -234,15 +234,15 @@
          Kept for one release so integrator overrides don't break silently; overrides have no effect.
          Override gc_due_date_hint_title and gc_due_date_hint_desc instead.
          These keys will be removed in the next major version. -->
-    <string name="gc_dismiss_message">Dismiss Message</string>
+    <string name="gc_dismiss_message">Dismiss message</string>
     <string name="gc_due_date_hint">\u0020Your invoice is due on %1$s. You could set it up as a scheduled transfer.</string>
     <string name="gc_due_date_hint_tip">Tip:</string>
     <!--   endregion -->
 
     <!--   region Schedule Payment -->
     <!--   The title is shared with the due date state (see gc_due_date_hint_title). -->
-    <string name="gc_schedule_payment_hint_desc">You can proceed with this Transaction now or schedule it for a future execution.</string>
-    <string name="gc_schedule_payment">Schedule Payment</string>
+    <string name="gc_schedule_payment_hint_desc">You can proceed with this transaction now or schedule it for a future execution.</string>
+    <string name="gc_schedule_payment">Schedule payment</string>
     <!--   endregion -->
 
 </resources>

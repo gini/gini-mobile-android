@@ -141,7 +141,7 @@ class ErrorScreenTests {
     }
 
     /**
-     * PP-2902 — "Back To Camera". Local only; the BrowserStack variant is
+     * PP-2902 — "Back to camera". Local only; the BrowserStack variant is
      * [ErrorAndNoResultScreenMockBackendTests.test8_backToCamera_returnsToCameraScreen].
      */
     @Test

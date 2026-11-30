@@ -113,7 +113,7 @@ class DueDateHintBottomSheetTests : WarningBottomSheetTestBase() {
     }
 
     /**
-     * R10: "Proceed Anyway" (primary CTA) dismisses the sheet and continues to the
+     * R10: "Proceed anyway" (primary CTA) dismisses the sheet and continues to the
      * extraction screen.
      */
     @Test
@@ -129,7 +129,7 @@ class DueDateHintBottomSheetTests : WarningBottomSheetTestBase() {
     }
 
     /**
-     * R11: "Cancel Transfer" (secondary CTA) dismisses the sheet, cancels the transaction
+     * R11: "Cancel transfer" (secondary CTA) dismisses the sheet, cancels the transaction
      * and returns to the example app's landing page.
      */
     @Test

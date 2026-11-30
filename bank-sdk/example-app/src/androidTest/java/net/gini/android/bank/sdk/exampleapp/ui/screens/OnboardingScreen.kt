@@ -46,7 +46,7 @@ class OnboardingScreen {
     }
 
     fun checkGetStartedButton(): OnboardingScreen {
-        onView(withId(net.gini.android.capture.R.id.gc_get_started)).check(matches(withText("Get Started")))
+        onView(withId(net.gini.android.capture.R.id.gc_get_started)).check(matches(withText("Get started")))
         return this
     }
 }

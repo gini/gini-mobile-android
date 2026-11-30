@@ -30,7 +30,7 @@ ERROR_SCREEN_TESTS=(
   #   test1 PP-2895, PP-2903 (no internet)      test2 PP-2896, PP-2901, PP-2911, PP-2914 (400)
   #   test3 PP-2897, PP-2912 (401)               test4 PP-2898, PP-2917 (generic)
   #   test5 PP-2899, PP-2916 (502)               test6 PP-2900, PP-2915 (503)
-  #   test7 PP-2913 (500)                        test8 PP-2902 (Back To Camera)
+  #   test7 PP-2913 (500)                        test8 PP-2902 (Back to camera)
   #   test9 PP-2904 (No Results after a camera photo)
   ErrorAndNoResultScreenMockBackendTests
 

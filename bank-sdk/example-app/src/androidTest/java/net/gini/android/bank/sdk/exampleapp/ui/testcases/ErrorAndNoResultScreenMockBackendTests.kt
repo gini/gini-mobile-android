@@ -21,7 +21,7 @@ import org.junit.Test
  * BrowserStack blocks switching the network off, so each screen is forced through the mock
  * instead. The real offline and real upload-error checks stay in [ErrorScreenTests] for local runs.
  *
- * Every test takes a camera photo, because the "Back To Camera" button is only shown for a camera
+ * Every test takes a camera photo, because the "Back to camera" button is only shown for a camera
  * document (`ErrorFragmentImpl.shouldAllowRetakeImages`). On BrowserStack the camera sees the device
  * rack; the mock ignores the bytes.
  *
@@ -85,7 +85,7 @@ class ErrorAndNoResultScreenMockBackendTests : WarningBottomSheetTestBase() {
         assertErrorScreen(ErrorType.OUTAGE)
     }
 
-    /** PP-2902 — "Back To Camera" returns to the camera screen. */
+    /** PP-2902 — "Back to camera" returns to the camera screen. */
     @Test
     fun test8_backToCamera_returnsToCameraScreen() {
         showErrorScreenFor(UiTestMockAnalysisFailure.UPLOAD)

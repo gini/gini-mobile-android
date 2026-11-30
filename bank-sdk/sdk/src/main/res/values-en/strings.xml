@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="gbs_title_digital_invoice">Digital Invoice</string>
+    <string name="gbs_title_digital_invoice">Digital invoice</string>
 
     <string name="gbs_digital_invoice_line_item_edit">Edit</string>
     <string name="gbs_digital_invoice_line_item_quantity">%1$s per unit</string>
@@ -22,10 +22,10 @@
 
     <string name="gbs_digital_invoice_onboarding_text_1">Digital invoice</string>
     <string name="gbs_digital_invoice_onboarding_text_2">Deselect the products you want to return and we will recalculate the price for you.</string>
-    <string name="gbs_digital_invoice_onboarding_done_button_title">Get Started</string>
+    <string name="gbs_digital_invoice_onboarding_done_button_title">Get started</string>
 
     <string name="gbs_proceed">Confirm and proceed</string>
-    <string name="gbs_edit_article">Edit Article</string>
+    <string name="gbs_edit_article">Edit article</string>
     <string name="gbs_name">Name</string>
     <string name="gbs_unit_price">Unit price</string>
     <string name="gbs_quantity">Quantity</string>
@@ -43,7 +43,7 @@
     <!-- region Skonto -->
     <string name="gbs_skonto_screen_title">Skonto discount</string>
     <string name="gbs_skonto_screen_content_description_close">Close</string>
-    <string name="page_number_invoice_preview_description">Invoice preview - Page %1$d</string>
+    <string name="page_number_invoice_preview_description">Invoice preview - page %1$d</string>
     <string name="gbs_skonto_screen_content_description_help">Help</string>
     <string name="gbs_skonto_screen_content_description_back">Back</string>
     <!--   region Section Invoice Scan -->
@@ -99,7 +99,7 @@
     <string name="gbs_skonto_invoice_preview_expire_date">Expiry date: %1$s</string>
     <string name="gbs_skonto_invoice_preview_final_amount">Final amount: %1$s</string>
     <string name="gbs_skonto_invoice_preview_full_amount">Full amount: %1$s</string>
-    <string name="gbs_skonto_invoice_preview_try_again">Try Again</string>
+    <string name="gbs_skonto_invoice_preview_try_again">Try again</string>
     <!--   endregion -->
     <!-- endregion -->
     <!--   region Transaction Docs. Attach Document Dialog TODO-->
@@ -116,8 +116,8 @@
     <!--   endregion -->
     <!--   region Transaction Docs. Invoice Preview -->
     <string name="gbs_td_invoice_preview_content_description_more">More</string>
-    <string name="gbs_td_invoice_preview_info_text_amount">Amount to Pay: %1$s</string>
+    <string name="gbs_td_invoice_preview_info_text_amount">Amount to pay: %1$s</string>
     <string name="gbs_td_invoice_preview_info_text_iban">IBAN: %1$s</string>
-    <string name="gbs_td_invoice_preview_info_text_due_date">Invoice Due Date: %1$s</string>
+    <string name="gbs_td_invoice_preview_info_text_due_date">Invoice due date: %1$s</string>
     <!--   endregion -->
 </resources>
