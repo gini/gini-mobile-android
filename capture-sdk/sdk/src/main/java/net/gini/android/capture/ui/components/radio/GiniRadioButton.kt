@@ -24,7 +24,8 @@ import net.gini.android.capture.ui.theme.GiniTheme
  * @param modifier applied to the button
  * @param enabled whether the button reacts to input
  * @param isError draws the button in the error color, e.g. when a choice is required but missing
- * @param colors colors, see [GiniRadioButtonColors.colors]
+ * @param colors colors, see [GiniRadioButtonColors.colors]; an unspecified one falls back to
+ * its theme default
  * @param interactionSource the interaction source observed for pressed/focused states
  */
 @Composable

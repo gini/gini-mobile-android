@@ -162,6 +162,48 @@ class GiniRadioButtonTest {
         }
     }
 
+    @Test
+    fun `unspecified colors fall back to the theme while specified ones are kept`() {
+        lateinit var defaults: GiniRadioButtonColors
+        lateinit var partial: GiniRadioButtonColors
+        lateinit var empty: GiniRadioButtonColors
+        lateinit var full: GiniRadioButtonColors
+        composeRule.setContent {
+            GiniTheme {
+                defaults = GiniRadioButtonColors.colors()
+                partial = GiniRadioButtonColors(selectedColor = COLORS.selectedColor).orDefaults()
+                empty = GiniRadioButtonColors().orDefaults()
+                full = COLORS.orDefaults()
+            }
+        }
+
+        composeRule.runOnIdle {
+            assertThat(partial).isEqualTo(defaults.copy(selectedColor = COLORS.selectedColor))
+            assertThat(empty).isEqualTo(defaults)
+            assertThat(full).isEqualTo(COLORS)
+            assertThat(defaults.errorColor).isNotEqualTo(Color.Unspecified)
+        }
+    }
+
+    @Test
+    fun `a partly specified instance still shows the theme's error color`() {
+        lateinit var defaults: GiniRadioButtonColors
+        lateinit var material: RadioButtonColors
+        composeRule.setContent {
+            GiniTheme {
+                defaults = GiniRadioButtonColors.colors()
+                material = GiniRadioButtonColors(selectedColor = COLORS.selectedColor)
+                    .toMaterialRadioButtonColors(isError = true)
+            }
+        }
+
+        composeRule.runOnIdle {
+            assertThat(material.selectedColor).isEqualTo(defaults.errorColor)
+            assertThat(material.unselectedColor).isEqualTo(defaults.errorColor)
+            assertThat(material.disabledSelectedColor).isEqualTo(defaults.disabledColor)
+        }
+    }
+
     private fun materialColors(isError: Boolean): RadioButtonColors {
         lateinit var material: RadioButtonColors
         composeRule.setContent {

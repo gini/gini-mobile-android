@@ -5,6 +5,7 @@ import androidx.compose.material3.RadioButtonDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.takeOrElse
 import net.gini.android.capture.ui.theme.GiniTheme
 
 /**
@@ -23,14 +24,31 @@ data class GiniRadioButtonColors(
     val errorColor: Color = Color.Unspecified,
 ) {
 
+    /**
+     * These colors with every [Color.Unspecified] one replaced by its theme default from
+     * [colors], so a partly specified instance still shows every state in the Gini colors.
+     */
     @Composable
-    internal fun toMaterialRadioButtonColors(isError: Boolean): RadioButtonColors =
-        RadioButtonDefaults.colors(
-            selectedColor = if (isError) errorColor else selectedColor,
-            unselectedColor = if (isError) errorColor else unselectedColor,
-            disabledSelectedColor = disabledColor,
-            disabledUnselectedColor = disabledColor,
+    internal fun orDefaults(): GiniRadioButtonColors {
+        val defaults = colors()
+        return GiniRadioButtonColors(
+            selectedColor = selectedColor.takeOrElse { defaults.selectedColor },
+            unselectedColor = unselectedColor.takeOrElse { defaults.unselectedColor },
+            disabledColor = disabledColor.takeOrElse { defaults.disabledColor },
+            errorColor = errorColor.takeOrElse { defaults.errorColor },
         )
+    }
+
+    @Composable
+    internal fun toMaterialRadioButtonColors(isError: Boolean): RadioButtonColors {
+        val resolved = orDefaults()
+        return RadioButtonDefaults.colors(
+            selectedColor = if (isError) resolved.errorColor else resolved.selectedColor,
+            unselectedColor = if (isError) resolved.errorColor else resolved.unselectedColor,
+            disabledSelectedColor = resolved.disabledColor,
+            disabledUnselectedColor = resolved.disabledColor,
+        )
+    }
 
     companion object {
         @Composable
