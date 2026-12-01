@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html class="no-js">
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1" charset="UTF-8">
+    <title>GiniBottomSheetScaffold</title>
+    <link href="../../../images/logo-icon.svg" rel="icon" type="image/svg">
+    <script>var pathToRoot = "../../../";</script>
+    <script>document.documentElement.classList.replace("no-js","js");</script>
+    <script>const storage = localStorage.getItem("dokka-dark-mode")
+    if (storage == null) {
+        const osDarkSchemePreferred = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+        if (osDarkSchemePreferred === true) {
+            document.getElementsByTagName("html")[0].classList.add("theme-dark")
+        }
+    } else {
+        const savedDarkMode = JSON.parse(storage)
+        if(savedDarkMode === true) {
+            document.getElementsByTagName("html")[0].classList.add("theme-dark")
+        }
+    }
+    </script>
+<script type="text/javascript" src="https://unpkg.com/kotlin-playground@1/dist/playground.min.js" async="async"></script>
+<script type="text/javascript" src="../../../scripts/sourceset_dependencies.js" async="async"></script>
+<link href="../../../styles/style.css" rel="Stylesheet">
+<link href="../../../styles/main.css" rel="Stylesheet">
+<link href="../../../styles/prism.css" rel="Stylesheet">
+<link href="../../../styles/logo-styles.css" rel="Stylesheet">
+<link href="../../../styles/font-jb-sans-auto.css" rel="Stylesheet">
+<script type="text/javascript" src="../../../scripts/clipboard.js" async="async"></script>
+<script type="text/javascript" src="../../../scripts/navigation-loader.js" async="async"></script>
+<script type="text/javascript" src="../../../scripts/platform-content-handler.js" async="async"></script>
+<script type="text/javascript" src="../../../scripts/main.js" defer="defer"></script>
+<script type="text/javascript" src="../../../scripts/prism.js" async="async"></script>
+<script type="text/javascript" src="../../../scripts/symbol-parameters-wrapper_deferred.js" defer="defer"></script>
+</head>
+<body>
+    <div class="root">
+<nav class="navigation" id="navigation-wrapper">
+    <div class="navigation--inner">
+        <div class="navigation-title">
+            <button class="menu-toggle" id="menu-toggle" type="button">toggle menu</button>
+            <div class="library-name">
+                    <a class="library-name--link" href="../../../index.html">
+                            Gini Bank SDK for Android
+                    </a>
+            </div>
+            <div class="library-version">
+            </div>
+        </div>
+        <div class="filter-section" id="filter-section">
+                <button class="platform-tag platform-selector jvm-like" data-active="" data-filter=":capture-sdk:default-network:dokkaHtml/release">androidJvm</button>
+        </div>
+    </div>
+    <div class="navigation-controls">
+        <button class="navigation-controls--btn navigation-controls--theme" id="theme-toggle-button" type="button">switch theme</button>
+        <div class="navigation-controls--btn navigation-controls--search" id="searchBar" role="button">search in API</div>
+    </div>
+</nav>
+        <div id="container">
+            <div class="sidebar" id="leftColumn">
+                <div class="sidebar--inner" id="sideMenu"></div>
+            </div>
+            <div id="main">
+<div class="main-content" data-page-type="member" id="content" pageIds="Gini Bank SDK for Android::net.gini.android.capture.ui.components.sheet/GiniBottomSheetScaffoldKt/GiniBottomSheetScaffold/#androidx.compose.ui.Modifier#kotlin.String?#net.gini.android.capture.ui.components.sheet.GiniBottomSheetScaffoldColors#kotlin.Function1[androidx.compose.foundation.layout.ColumnScope,kotlin.Unit]?#kotlin.Function1[androidx.compose.foundation.layout.ColumnScope,kotlin.Unit]/PointingToDeclaration//-1647097541">
+  <div class="breadcrumbs"><a href="../../../index.html">Gini Bank SDK for Android</a><span class="delimiter">/</span><a href="../index.html">net.gini.android.capture.ui.components.sheet</a><span class="delimiter">/</span><a href="index.html">GiniBottomSheetScaffoldKt</a><span class="delimiter">/</span><span class="current">GiniBottomSheetScaffold</span></div>
+  <div class="cover ">
+    <h1 class="cover"><span>Gini</span><wbr></wbr><span>Bottom</span><wbr></wbr><span>Sheet</span><wbr></wbr><span><span>Scaffold</span></span></h1>
+  </div>
+  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":capture-sdk:default-network:dokkaHtml/release"><div class="symbol monospace block"><span class="token keyword">public </span><span class="token keyword">final </span><span class="token keyword">static </span><a href="https://kotlinlang.org/api/latest/jvm/stdlib/kotlin-stdlib/kotlin/-unit/index.html">Unit</a> <a href="-gini-bottom-sheet-scaffold.html"><span class="token function">GiniBottomSheetScaffold</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter "><span class="token keyword"></span><a href="https://developer.android.com/reference/kotlin/androidx/compose/ui/Modifier.html">Modifier</a> modifier<span class="token punctuation">, </span></span><span class="parameter "><span class="token keyword"></span><a href="https://docs.oracle.com/javase/8/docs/api/java/lang/String.html">String</a> paneTitle<span class="token punctuation">, </span></span><span class="parameter "><span class="token keyword"></span><a href="../-gini-bottom-sheet-scaffold-colors/index.html">GiniBottomSheetScaffoldColors</a> colors<span class="token punctuation">, </span></span><span class="parameter "><span class="token keyword"></span><span><span class="token annotation builtin">@</span><a href="https://developer.android.com/reference/kotlin/androidx/compose/runtime/Composable.html"><span class="token annotation builtin">Composable</span></a><span class="token punctuation">(</span><span class="token punctuation">)</span> </span><span data-unresolved-link="kotlin.jvm.functions/Function1///PointingToDeclaration/">Function1</span><span class="token operator">&lt;</span><span class="token keyword"></span><a href="https://developer.android.com/reference/kotlin/androidx/compose/foundation/layout/ColumnScope.html">ColumnScope</a><span class="token punctuation">, </span><span class="token keyword"></span><a href="https://kotlinlang.org/api/latest/jvm/stdlib/kotlin-stdlib/kotlin/-unit/index.html">Unit</a><span class="token operator">&gt;</span> footer<span class="token punctuation">, </span></span><span class="parameter "><span class="token keyword"></span><span><span class="token annotation builtin">@</span><a href="https://developer.android.com/reference/kotlin/androidx/compose/runtime/Composable.html"><span class="token annotation builtin">Composable</span></a><span class="token punctuation">(</span><span class="token punctuation">)</span> </span><span data-unresolved-link="kotlin.jvm.functions/Function1///PointingToDeclaration/">Function1</span><span class="token operator">&lt;</span><span class="token keyword"></span><a href="https://developer.android.com/reference/kotlin/androidx/compose/foundation/layout/ColumnScope.html">ColumnScope</a><span class="token punctuation">, </span><span class="token keyword"></span><a href="https://kotlinlang.org/api/latest/jvm/stdlib/kotlin-stdlib/kotlin/-unit/index.html">Unit</a><span class="token operator">&gt;</span> content</span></span><span class="token punctuation">)</span></div><p class="paragraph">A full-height, non-dismissable modal bottom sheet in the Gini style for screens the user must answer, such as the fraud warnings: it fills the window below the status bar, is full width on phones and tablets, and keeps its <span data-unresolved-link="net.gini.android.capture.ui.components.sheet//GiniBottomSheetScaffold/#androidx.compose.ui.Modifier#kotlin.String?#net.gini.android.capture.ui.components.sheet.GiniBottomSheetScaffoldColors#kotlin.Function1[androidx.compose.foundation.layout.ColumnScope,kotlin.Unit]?#kotlin.Function1[androidx.compose.foundation.layout.ColumnScope,kotlin.Unit]/PointingToCallableParameters(4)/">content</span> column at the tablet reading width. The <span data-unresolved-link="net.gini.android.capture.ui.components.sheet//GiniBottomSheetScaffold/#androidx.compose.ui.Modifier#kotlin.String?#net.gini.android.capture.ui.components.sheet.GiniBottomSheetScaffoldColors#kotlin.Function1[androidx.compose.foundation.layout.ColumnScope,kotlin.Unit]?#kotlin.Function1[androidx.compose.foundation.layout.ColumnScope,kotlin.Unit]/PointingToCallableParameters(3)/">footer</span> sits at the bottom of the sheet while the content fits and scrolls away with the content once it does not.</p><p class="paragraph">With three-button navigation the sheet stops before the navigation bar, at the bottom in portrait and, on most phones, at the side in landscape, and the scrim shows behind the bar. With gesture navigation the sheet runs under the gesture bar as Material intends.</p><p class="paragraph">The sheet refuses every dismissal path: the back button, the back gesture, taps on the scrim and swipes. It shows no drag handle. The host removes the composable when the user has chosen one of the sheet's own actions.</p><p class="paragraph">Another <a href="https://developer.android.com/reference/kotlin/androidx/compose/material3/package-summary.html">ModalBottomSheet</a> composed inside <span data-unresolved-link="net.gini.android.capture.ui.components.sheet//GiniBottomSheetScaffold/#androidx.compose.ui.Modifier#kotlin.String?#net.gini.android.capture.ui.components.sheet.GiniBottomSheetScaffoldColors#kotlin.Function1[androidx.compose.foundation.layout.ColumnScope,kotlin.Unit]?#kotlin.Function1[androidx.compose.foundation.layout.ColumnScope,kotlin.Unit]/PointingToCallableParameters(4)/">content</span> opens its own window on top of this one.</p><h4 class="">Parameters</h4><div class="table"><div class="table-row" data-filterable-current=":capture-sdk:default-network:dokkaHtml/release" data-filterable-set=":capture-sdk:default-network:dokkaHtml/release"><div class="main-subrow keyValue "><div class=""><span class="inline-flex"><div><u><span><span>modifier</span></span></u></div></span></div><div><div class="title"><p class="paragraph">applied to the sheet surface</p></div></div></div></div><div class="table-row" data-filterable-current=":capture-sdk:default-network:dokkaHtml/release" data-filterable-set=":capture-sdk:default-network:dokkaHtml/release"><div class="main-subrow keyValue "><div class=""><span class="inline-flex"><div><u><span>pane</span><wbr></wbr><span><span>Title</span></span></u></div></span></div><div><div class="title"><p class="paragraph">announced by accessibility services when the sheet opens; falls back to the generic Material 3 &quot;Bottom Sheet&quot; when <code class="lang-kotlin">null</code></p></div></div></div></div><div class="table-row" data-filterable-current=":capture-sdk:default-network:dokkaHtml/release" data-filterable-set=":capture-sdk:default-network:dokkaHtml/release"><div class="main-subrow keyValue "><div class=""><span class="inline-flex"><div><u><span><span>colors</span></span></u></div></span></div><div><div class="title"><p class="paragraph">colors of the sheet, see <a href="../-gini-bottom-sheet-scaffold-colors/-companion/colors.html">GiniBottomSheetScaffoldColors.colors</a></p></div></div></div></div><div class="table-row" data-filterable-current=":capture-sdk:default-network:dokkaHtml/release" data-filterable-set=":capture-sdk:default-network:dokkaHtml/release"><div class="main-subrow keyValue "><div class=""><span class="inline-flex"><div><u><span><span>footer</span></span></u></div></span></div><div><div class="title"><p class="paragraph">composed below the scrollable content, full width of the content column</p></div></div></div></div><div class="table-row" data-filterable-current=":capture-sdk:default-network:dokkaHtml/release" data-filterable-set=":capture-sdk:default-network:dokkaHtml/release"><div class="main-subrow keyValue "><div class=""><span class="inline-flex"><div><u><span><span>content</span></span></u></div></span></div><div><div class="title"><p class="paragraph">the scrollable body of the sheet</p></div></div></div></div></div></div></div>
+</div>
+      <div class="footer">
+        <span class="go-to-top-icon"><a href="#content" id="go-to-top-link"></a></span><span>© 2026 Copyright</span><span
+                class="pull-right"><span>Generated by </span><a
+                href="https://github.com/Kotlin/dokka"><span>dokka</span><span class="padded-icon"></span></a></span>
+      </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
