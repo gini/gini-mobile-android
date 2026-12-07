@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.launch
+import net.gini.android.capture.internal.provider.CameraScanModeSessionStore
 import net.gini.android.capture.internal.provider.GiniBankConfigurationProvider
 import net.gini.android.capture.internal.provider.UnsupportedQrWarningSessionPin
 import net.gini.android.capture.internal.storage.ClientConfigurationStorage
@@ -12,6 +13,7 @@ internal class GiniCaptureViewModel(
     private val clientConfigurationStorage: ClientConfigurationStorage,
     private val giniBankConfigurationProvider: GiniBankConfigurationProvider,
     private val unsupportedQrWarningSessionPin: UnsupportedQrWarningSessionPin,
+    private val cameraScanModeSessionStore: CameraScanModeSessionStore,
 ) : ViewModel() {
 
     init {
@@ -45,6 +47,8 @@ internal class GiniCaptureViewModel(
         // This ViewModel's lifetime is the capture session: clearing it ends the session, so the
         // pinned warning type is released and a configuration change can apply next session.
         unsupportedQrWarningSessionPin.reset()
+        // The camera mode picked in the unsupported QR code dialog belongs to this session only.
+        cameraScanModeSessionStore.reset()
         super.onCleared()
     }
 }

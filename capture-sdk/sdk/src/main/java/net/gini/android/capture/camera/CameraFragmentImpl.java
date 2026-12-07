@@ -431,6 +431,7 @@ class CameraFragmentImpl extends CameraFragmentExtension implements CameraFragme
         mInterfaceHidden = false;
         mQRCodeContent = null;
         mOnlyQRCodeScanningRuntimeOverride = true;
+        rememberCameraScanMode(true);
         updateCameraUIForCurrentMode();
     }
 
@@ -438,9 +439,7 @@ class CameraFragmentImpl extends CameraFragmentExtension implements CameraFragme
     void enableDocumentCapture() {
         // The runtime override must never win over the integrator's QR-only configuration:
         // with setOnlyQRCodeScanning(true) document capture is not available in this session.
-        if (GiniCapture.hasInstance()
-                && GiniCapture.getInstance().isOnlyQRCodeScanning()
-                && GiniCapture.getInstance().isQRCodeScanningEnabled()) {
+        if (isIntegratorOnlyQRCodeScanning()) {
             return;
         }
         mIsUnsupportedQRDialogShowing = false;
@@ -448,6 +447,7 @@ class CameraFragmentImpl extends CameraFragmentExtension implements CameraFragme
         mInterfaceHidden = false;
         mQRCodeContent = null;
         mOnlyQRCodeScanningRuntimeOverride = false;
+        rememberCameraScanMode(false);
         updateCameraUIForCurrentMode();
     }
 
@@ -504,6 +504,47 @@ class CameraFragmentImpl extends CameraFragmentExtension implements CameraFragme
         if (savedInstanceState != null) {
             restoreSavedState(savedInstanceState);
         }
+        // A restored instance state wins: it belongs to this very screen.
+        if (mOnlyQRCodeScanningRuntimeOverride == null) {
+            restoreCameraScanModeOfThisSession();
+        }
+    }
+
+    /**
+     * Help, Error, No-results and Review pop the camera fragment off the back stack, so coming
+     * back creates a new camera screen. Restore the mode the user picked in the unsupported QR
+     * code dialog earlier in this capture session, instead of falling back to the default mode
+     * (PP-4108). The integrator's QR-only configuration always wins.
+     */
+    private void restoreCameraScanModeOfThisSession() {
+        if (isIntegratorOnlyQRCodeScanning()) {
+            return;
+        }
+        final Boolean rememberedMode = rememberedCameraScanMode();
+        if (rememberedMode == null) {
+            return;
+        }
+        mOnlyQRCodeScanningRuntimeOverride = rememberedMode;
+        mQRCodeScanningDisabledByUser = !rememberedMode;
+    }
+
+    /**
+     * Whether the integrator configured QR-code-only scanning, as opposed to the user switching to
+     * it at runtime with "Scan another QR code".
+     */
+    private boolean isIntegratorOnlyQRCodeScanning() {
+        return GiniCapture.hasInstance()
+                && GiniCapture.getInstance().isOnlyQRCodeScanning()
+                && GiniCapture.getInstance().isQRCodeScanningEnabled();
+    }
+
+    /**
+     * The Help menu is hidden only when the integrator configured QR-code-only scanning. It stays
+     * visible after the user picked "Scan another QR code", as on iOS (PP-4108).
+     */
+    @VisibleForTesting
+    boolean isHelpMenuVisible() {
+        return !isIntegratorOnlyQRCodeScanning();
     }
 
     private void initFlashState() {
@@ -1120,7 +1161,7 @@ class CameraFragmentImpl extends CameraFragmentExtension implements CameraFragme
                     }
                 }
 
-                if (!isOnlyQRCodeScanningEnabled()) {
+                if (isHelpMenuVisible()) {
                     injectedViewAdapter.setMenuResource(R.menu.gc_camera);
                     injectedViewAdapter.setOnMenuItemClickListener(new IntervalToolbarMenuItemIntervalClickListener(item -> {
                         if (item.getItemId() == R.id.gc_action_show_onboarding) {
