@@ -507,6 +507,10 @@ class CameraFragmentImpl extends CameraFragmentExtension implements CameraFragme
         // A restored instance state wins: it belongs to this very screen.
         if (mOnlyQRCodeScanningRuntimeOverride == null) {
             restoreCameraScanModeOfThisSession();
+        } else {
+            // After process death the session store is empty. Put the restored mode back, so the
+            // next camera screen of this session (e.g. after Help) starts in it too.
+            rememberCameraScanMode(mOnlyQRCodeScanningRuntimeOverride);
         }
     }
 

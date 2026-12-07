@@ -68,7 +68,9 @@ user's choice is lost. iOS keeps the choice.
 - **R7 (MUST, async/restore):** Given the camera fragment is recreated from `savedInstanceState`
   (configuration change or process death while the camera is on screen), when it is restored,
   then the value from `savedInstanceState` is used, as today (`restoreSavedState`,
-  `CameraFragmentImpl.java:519-531`). The new store must not override a restored value.
+  `CameraFragmentImpl.java:519-531`). The new store must not override a restored value. The
+  restored value is copied into the store, so after process death the next camera screen of the
+  session (for example after Help) also starts in it (PR review finding).
 
 ## Affected modules
 

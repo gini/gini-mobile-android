@@ -484,6 +484,32 @@ class CameraFragmentImplTest {
     }
 
     @Test
+    fun `a mode restored from instance state survives the next Help round trip after process death`() {
+        GiniCapture.Builder().setQRCodeScanningEnabled(true).build()
+        // Given: the camera saved document capture mode, then the process died, so the session
+        // store of the new process is empty
+        val savedState = Bundle()
+        CameraFragmentImplWithoutQRCodeReader(mock(), mock<CancelListener>(), false).apply {
+            mOnlyQRCodeScanningRuntimeOverride = false
+            mQRCodeScanningDisabledByUser = true
+            onSaveInstanceState(savedState)
+        }
+        val store = getGiniCaptureKoin().get<CameraScanModeSessionStore>()
+        assertNull(store.get())
+
+        // When: the camera is restored from its saved state
+        newCameraFragmentImplWithActivity().onCreate(savedState)
+        // And: the user opens Help and goes back, which creates a new camera screen
+        val cameraAfterHelp = newCameraFragmentImplWithActivity()
+        cameraAfterHelp.onCreate(null)
+
+        // Then: the new camera screen is still in document capture mode
+        assertEquals(false, store.get())
+        assertEquals(false, cameraAfterHelp.mOnlyQRCodeScanningRuntimeOverride)
+        assertTrue(cameraAfterHelp.mQRCodeScanningDisabledByUser)
+    }
+
+    @Test
     fun `integrator-configured QR-only mode wins over a remembered document capture mode`() {
         // Given: the integrator configured QR-only mode, and the store holds document capture
         GiniCapture.Builder()
