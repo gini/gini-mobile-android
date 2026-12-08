@@ -13,7 +13,8 @@ import net.gini.android.capture.R as CaptureR
  * The warning is Compose in its own `ModalBottomSheet` window and has no test tags, so every node
  * is found by its text, resolved from capture-sdk's string resources at runtime (see
  * [FraudTexts]). Lookups are scoped to the warning's window and scroll its content when needed —
- * see [ComposeSheetFinder].
+ * see [ComposeSheetFinder]. An IBAN row has no text node; it is found by the spoken IBAN in its
+ * content description.
  *
  * The three warning types share the protection row and the two buttons, so a state is always
  * identified by its title, never by the shared texts.
@@ -48,7 +49,8 @@ class FraudWarningScreen {
             )
         },
         // The warning refuses swipes (sheetGesturesEnabled = false), so scrolling up is safe.
-        canScrollUp = true
+        canScrollUp = true,
+        spokenForm = FraudTexts::spokenFormOf
     )
 
     val protectionBody: String
@@ -143,11 +145,17 @@ class FraudWarningScreen {
         listOf(FraudTexts.string(CaptureR.string.gc_fraud_sender_label)) +
             hintsFor(ibans, senderCountryCode)
 
-    fun clickCancelTransfer(): Boolean =
-        finder.clickText(FraudTexts.string(CaptureR.string.gc_cancel_transfer))
+    fun clickCancelTransfer(): Boolean = clickButton(CaptureR.string.gc_cancel_transfer)
 
-    fun clickProceedAnyway(): Boolean =
-        finder.clickText(FraudTexts.string(CaptureR.string.gc_proceed_anyway))
+    fun clickProceedAnyway(): Boolean = clickButton(CaptureR.string.gc_proceed_anyway)
+
+    /**
+     * Taps the footer button [textRes], trying again for [ELEMENT_TIMEOUT]. One scroll pass can
+     * miss the button in landscape while the sheet is still laying out: the footer sits below
+     * the fold there, and a BrowserStack run failed "Proceed anyway" right after the title showed.
+     */
+    private fun clickButton(textRes: Int): Boolean =
+        waitUntil(ELEMENT_TIMEOUT) { finder.clickText(FraudTexts.string(textRes)) }
 
     /** Taps "How do I protect myself?", which expands or collapses the row. */
     fun clickProtectionRow(): Boolean =

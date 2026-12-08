@@ -39,6 +39,7 @@ import net.gini.android.capture.ui.components.sheet.GiniBottomSheetScaffold
 import net.gini.android.capture.ui.compose.GiniScreenPreviewSizes
 import net.gini.android.capture.ui.compose.GiniScreenPreviewUiModes
 import net.gini.android.capture.ui.theme.GiniTheme
+import net.gini.android.capture.ui.theme.colors.GiniSheetColors
 import java.util.Locale
 
 /**
@@ -218,6 +219,7 @@ private fun IBANMismatchWarningContent(
             colors = GiniHeaderBlockColors.colors(
                 iconContainerColor = GiniTheme.colorScheme.errorHint.container,
                 iconTint = GiniTheme.colorScheme.errorHint.content,
+                descriptionColor = GiniSheetColors.label,
             ),
         )
         Spacer(modifier = Modifier.height(SECTION_SPACING))
@@ -292,7 +294,7 @@ private val ROW_VERTICAL_PADDING = 12.dp
 @GiniScreenPreviewUiModes
 @GiniScreenPreviewSizes
 @Composable
-private fun IBANMismatchQrVsPrintedPreview() {
+internal fun IBANMismatchQrVsPrintedPreview() {
     IBANMismatchContentPreview(
         IBANMismatchArgs(
             type = IBANMismatchType.QR_VS_PRINTED,
@@ -305,7 +307,7 @@ private fun IBANMismatchQrVsPrintedPreview() {
 @GiniScreenPreviewUiModes
 @GiniScreenPreviewSizes
 @Composable
-private fun IBANMismatchCountryPreview() {
+internal fun IBANMismatchCountryPreview() {
     IBANMismatchContentPreview(
         IBANMismatchArgs(
             type = IBANMismatchType.COUNTRY,
@@ -322,7 +324,7 @@ private fun IBANMismatchCountryPreview() {
 @GiniScreenPreviewUiModes
 @GiniScreenPreviewSizes
 @Composable
-private fun IBANMismatchCombinedPreview() {
+internal fun IBANMismatchCombinedPreview() {
     IBANMismatchContentPreview(combinedPreviewArgs)
 }
 
@@ -332,7 +334,7 @@ private fun IBANMismatchCombinedPreview() {
     showBackground = true,
 )
 @Composable
-private fun IBANMismatchCombinedTwoPrintedPreview() {
+internal fun IBANMismatchCombinedTwoPrintedPreview() {
     IBANMismatchContentPreview(
         args = combinedPreviewArgs.copy(
             printedIbans = combinedPreviewArgs.printedIbans +
@@ -356,7 +358,7 @@ private fun IBANMismatchContentPreview(
     protectionExpanded: Boolean = false,
 ) {
     GiniTheme {
-        Surface(color = GiniTheme.colorScheme.dialogs.container) {
+        Surface(color = GiniSheetColors.container) {
             Column(
                 modifier = Modifier.padding(24.dp),
                 verticalArrangement = Arrangement.spacedBy(32.dp),

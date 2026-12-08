@@ -19,6 +19,7 @@ import net.gini.android.bank.sdk.exampleapp.ui.resources.ReturnAssistantSkontoCo
 import net.gini.android.bank.sdk.exampleapp.ui.resources.TransactionDocsConfigurator
 import net.gini.android.bank.sdk.exampleapp.ui.resources.RetryRule
 import net.gini.android.bank.sdk.exampleapp.ui.resources.SimpleIdlingResource
+import net.gini.android.bank.sdk.exampleapp.ui.screens.AnalysisScreen
 import net.gini.android.bank.sdk.exampleapp.ui.screens.CaptureScreen
 import net.gini.android.bank.sdk.exampleapp.ui.screens.ConfigurationScreen
 import net.gini.android.bank.sdk.exampleapp.ui.screens.DigitalInvoiceScreen
@@ -27,11 +28,14 @@ import net.gini.android.bank.sdk.exampleapp.ui.screens.MainScreen
 import net.gini.android.bank.sdk.exampleapp.ui.screens.OnboardingScreen
 import net.gini.android.bank.sdk.exampleapp.ui.screens.ReviewScreen
 import net.gini.android.bank.sdk.exampleapp.ui.screens.WarningBottomSheetScreen
+import net.gini.android.bank.sdk.exampleapp.uitestsupport.UiTestMockAnalysisFailure
 import net.gini.android.bank.sdk.exampleapp.uitestsupport.UiTestMockBackend
 import net.gini.android.bank.sdk.exampleapp.uitestsupport.UiTestMockClientConfiguration
 import net.gini.android.bank.sdk.exampleapp.uitestsupport.UiTestMockScenario
 import net.gini.android.capture.GiniCapture
 import org.junit.After
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Assume
 import org.junit.Before
 import org.junit.Rule
@@ -72,6 +76,7 @@ abstract class WarningBottomSheetTestBase {
     protected val extractionScreen = ExtractionScreen()
     protected val warningBottomSheet = WarningBottomSheetScreen()
     protected val digitalInvoiceScreen = DigitalInvoiceScreen()
+    protected val analysisScreen = AnalysisScreen()
     protected lateinit var idlingResource: SimpleIdlingResource
 
     private val testProperties = Properties().apply {
@@ -155,6 +160,7 @@ abstract class WarningBottomSheetTestBase {
      * [ingredientBrandScreens] and [qrCodeEducationEnabled] are server-side too; both default to
      * off. [analysisDelayMillis] keeps the analysis pending that long, so a test can look at the
      * Analysis screen while it runs. [configurationFails] makes the `/configurations` request fail.
+     * [analysisFailure] picks the error screen for [UiTestMockScenario.ANALYSIS_ERROR].
      *
      * [fraudSignalsEnabled] is the server-side gate of the fraud prevention (IBAN mismatch)
      * warning; [alreadyPaidHintEnabled], [paymentDueHintEnabled] and [paymentScheduleHintEnabled]
@@ -175,7 +181,8 @@ abstract class WarningBottomSheetTestBase {
         fraudSignalsEnabled: Boolean = false,
         alreadyPaidHintEnabled: Boolean = false,
         paymentDueHintEnabled: Boolean = false,
-        paymentScheduleHintEnabled: Boolean = false
+        paymentScheduleHintEnabled: Boolean = false,
+        analysisFailure: UiTestMockAnalysisFailure = UiTestMockAnalysisFailure.GENERIC
     ) {
         UiTestMockBackend.arm(
             scenario = scenario,
@@ -191,7 +198,8 @@ abstract class WarningBottomSheetTestBase {
                 paymentScheduleHintEnabled = paymentScheduleHintEnabled
             ),
             analysisDelayMillis = analysisDelayMillis,
-            configurationFails = configurationFails
+            configurationFails = configurationFails,
+            analysisFailure = analysisFailure
         )
     }
 
@@ -214,7 +222,38 @@ abstract class WarningBottomSheetTestBase {
         reviewScreen.clickProcessButton()
     }
 
+    /**
+     * Opens the camera and waits for it to detect a SEPA payment QR code. Camera image injection
+     * is not available for Espresso (BrowserStack rejects it), so the camera must really see one:
+     * on a local device hold the back camera in front of `src/androidTest/assets/sepa_payment_qr_poster.png`.
+     * When nothing is detected within [QR_DETECTION_TIMEOUT_MS] the test is SKIPPED (an
+     * `Assume`, never retried by [RetryRule]) — never passed, never failed. On BrowserStack the
+     * camera only sees the device rack, so every caller always skips there.
+     *
+     * Shared by the QR-driven suites ([IngredientBrandQrOverlayTests], [NoResultsMockBackendTests])
+     * so the skip rule has one definition. [IngredientBrandLandscapeTests] has its own `openCameraInLandscapeAndScanQrCode`
+     * because it turns the device between two scans.
+     */
+    protected fun openCameraAndScanQrCode() {
+        mainScreen.clickPhotoPaymentButton()
+        onboardingScreen.clickSkipButtonIfPresent()
+        Assume.assumeTrue(
+            "No SEPA payment QR code in front of the camera — hold the device in front of " +
+                "sepa_payment_qr_poster.png. Always skipped on BrowserStack.",
+            analysisScreen.waitForQrCodeDetected(QR_DETECTION_TIMEOUT_MS)
+        )
+    }
+
     protected fun uploadFixtureInvoiceAndProcess(assetName: String) {
+        uploadFixtureInvoiceToReview(assetName)
+        reviewScreen.clickProcessButton()
+    }
+
+    /**
+     * [uploadFixtureInvoiceAndProcess] up to the review screen, for a test that does something
+     * there (turning the device, for example) before it clicks "Process" itself.
+     */
+    protected fun uploadFixtureInvoiceToReview(assetName: String) {
         imageUploader.copyImageToDownloads(getApplicationContext(), assetName)
         mainScreen.clickPhotoPaymentButton()
         onboardingScreen.clickSkipButtonIfPresent()
@@ -224,7 +263,23 @@ abstract class WarningBottomSheetTestBase {
         imageUploader.clickAddButton()
         idlingResource.waitForIdle()
         reviewScreen.assertReviewTitleIsDisplayed()
-        reviewScreen.clickProcessButton()
+    }
+
+    /**
+     * What "Proceed anyway" on the Credit Note warning must lead to: the extraction screen, the
+     * sheet gone, and no amount. The value is asserted, not the row — the example app re-adds
+     * `amountToPay` as an empty row (see `CreditNoteWarningTests.test6`).
+     */
+    protected fun assertProceedResult() {
+        assertTrue(
+            "Extraction screen did not appear",
+            extractionScreen.assertExtractionScreenIsDisplayed()
+        )
+        assertFalse("Warning must be dismissed", warningBottomSheet.isSheetDisplayed())
+        assertFalse(
+            "amountToPay must be empty on the credit note proceed path",
+            extractionScreen.isExtractionFieldFilled("amountToPay")
+        )
     }
 
     /**
@@ -270,5 +325,10 @@ abstract class WarningBottomSheetTestBase {
     private fun cancelTestIfRunOnCi() {
         val ignoreTests = testProperties["ignoreLocalTests"] as? String
         Assume.assumeTrue(ignoreTests != "true")
+    }
+
+    companion object {
+        /** How long [openCameraAndScanQrCode] gives the camera to detect a QR code before skipping. */
+        const val QR_DETECTION_TIMEOUT_MS = 20_000L
     }
 }
