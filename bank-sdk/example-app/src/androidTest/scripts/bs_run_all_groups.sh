@@ -118,6 +118,11 @@ BS_DISABLE_ANIMATIONS=false run_group "ingredientbrand_education" \
   IngredientBrandEducationTests \
   IngredientBrandLandscapeEducationTests
 
+# Onboarding swipe, Skip and Get Started (PP-3883). Only this class: bs_run_group_onboarding.sh
+# also lists OnboardingScreenTests, which runs here in the ui group already.
+run_group "onboarding" \
+  OnboardingNavigationTests
+
 # Canned backend — every error screen on demand, including no internet (PP-3918).
 # Only this class: bs_run_group_errorscreens.sh also lists ErrorScreenTests, NoResultsTests,
 # FileImportErrorDialogTests and an OpenWithTest method, which run here in the import and
