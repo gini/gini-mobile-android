@@ -1,6 +1,7 @@
 package net.gini.android.capture.camera
 
 import android.app.Activity
+import android.os.Bundle
 import android.view.View
 import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.fragment.app.Fragment
@@ -30,6 +31,7 @@ import net.gini.android.capture.di.qrEducationModule
 import net.gini.android.capture.document.QRCodeDocument
 import net.gini.android.capture.education.GetEducationFeatureEnabledUseCase
 import net.gini.android.capture.internal.camera.api.CameraInterface
+import net.gini.android.capture.internal.provider.CameraScanModeSessionStore
 import net.gini.android.capture.internal.provider.GiniBankConfigurationProvider
 import net.gini.android.capture.internal.provider.UnsupportedQrWarningSessionPin
 import net.gini.android.capture.internal.qrcode.PaymentQRCodeData
@@ -81,6 +83,7 @@ class CameraFragmentImplTest {
         koinTestModule = module {
             single { GiniBankConfigurationProvider() }
             single { UnsupportedQrWarningSessionPin() }
+            single { CameraScanModeSessionStore() }
             single { qrEducationTypeUseCase }
             single { educationFeatureEnabledUseCase }
             single { mockk<UpdateFlowTypeUseCase>(relaxed = true) }
@@ -391,6 +394,184 @@ class CameraFragmentImplTest {
         "GENODEF1S04",
         "12.50:EUR"
     )
+
+    // region PP-4108: the mode picked in the unsupported QR dialog survives a new camera screen
+
+    @Test
+    fun `enableOnlyQRScanning remembers QR-only mode for the rest of the session`() {
+        GiniCapture.Builder().setQRCodeScanningEnabled(true).build()
+        val fragmentImpl = CameraFragmentImplWithoutQRCodeReader(mock(), mock<CancelListener>(), false)
+
+        fragmentImpl.enableOnlyQRScanning()
+
+        assertEquals(true, getGiniCaptureKoin().get<CameraScanModeSessionStore>().get())
+    }
+
+    @Test
+    fun `enableDocumentCapture remembers document capture mode for the rest of the session`() {
+        GiniCapture.Builder().setQRCodeScanningEnabled(true).build()
+        val fragmentImpl = CameraFragmentImplWithoutQRCodeReader(mock(), mock<CancelListener>(), false)
+
+        fragmentImpl.enableDocumentCapture()
+
+        assertEquals(false, getGiniCaptureKoin().get<CameraScanModeSessionStore>().get())
+    }
+
+    @Test
+    fun `a new camera screen starts in QR-only mode when the user picked Scan another QR code`() {
+        // Given: the user picked "Scan another QR code" on the previous camera screen
+        GiniCapture.Builder().setQRCodeScanningEnabled(true).build()
+        CameraFragmentImplWithoutQRCodeReader(mock(), mock<CancelListener>(), false)
+            .enableOnlyQRScanning()
+
+        // When: coming back from Help creates a new camera screen
+        val newFragmentImpl = newCameraFragmentImplWithActivity()
+        newFragmentImpl.onCreate(null)
+
+        // Then: it is in QR-only mode
+        assertEquals(true, newFragmentImpl.mOnlyQRCodeScanningRuntimeOverride)
+        assertTrue(newFragmentImpl.isOnlyQRCodeScanningEnabledForTest())
+        assertFalse(newFragmentImpl.mQRCodeScanningDisabledByUser)
+    }
+
+    @Test
+    fun `a new camera screen starts in document capture mode when the user picked Take photo of document`() {
+        // Given: the user picked "Take photo of document" on the previous camera screen
+        GiniCapture.Builder().setQRCodeScanningEnabled(true).build()
+        CameraFragmentImplWithoutQRCodeReader(mock(), mock<CancelListener>(), false)
+            .enableDocumentCapture()
+
+        // When: coming back from Help creates a new camera screen
+        val newFragmentImpl = newCameraFragmentImplWithActivity()
+        newFragmentImpl.onCreate(null)
+
+        // Then: it is in document capture mode with QR detection off
+        assertEquals(false, newFragmentImpl.mOnlyQRCodeScanningRuntimeOverride)
+        assertFalse(newFragmentImpl.isOnlyQRCodeScanningEnabledForTest())
+        assertTrue(newFragmentImpl.mQRCodeScanningDisabledByUser)
+    }
+
+    @Test
+    fun `a new camera screen starts in the default mode when the user picked no mode`() {
+        GiniCapture.Builder().setQRCodeScanningEnabled(true).build()
+
+        val newFragmentImpl = newCameraFragmentImplWithActivity()
+        newFragmentImpl.onCreate(null)
+
+        assertNull(newFragmentImpl.mOnlyQRCodeScanningRuntimeOverride)
+        assertFalse(newFragmentImpl.isOnlyQRCodeScanningEnabledForTest())
+        assertFalse(newFragmentImpl.mQRCodeScanningDisabledByUser)
+    }
+
+    @Test
+    fun `restored instance state wins over the mode remembered for the session`() {
+        GiniCapture.Builder().setQRCodeScanningEnabled(true).build()
+        // Given: this screen saved QR-only mode before a configuration change
+        val savedState = Bundle()
+        CameraFragmentImplWithoutQRCodeReader(mock(), mock<CancelListener>(), false).apply {
+            mOnlyQRCodeScanningRuntimeOverride = true
+            onSaveInstanceState(savedState)
+        }
+        // And: the session store holds a different mode
+        getGiniCaptureKoin().get<CameraScanModeSessionStore>().set(onlyQrCodeScanning = false)
+
+        // When: the screen is recreated from its saved state
+        val recreatedFragmentImpl = newCameraFragmentImplWithActivity()
+        recreatedFragmentImpl.onCreate(savedState)
+
+        // Then: the saved state is used
+        assertEquals(true, recreatedFragmentImpl.mOnlyQRCodeScanningRuntimeOverride)
+    }
+
+    @Test
+    fun `a mode restored from instance state survives the next Help round trip after process death`() {
+        GiniCapture.Builder().setQRCodeScanningEnabled(true).build()
+        // Given: the camera saved document capture mode, then the process died, so the session
+        // store of the new process is empty
+        val savedState = Bundle()
+        CameraFragmentImplWithoutQRCodeReader(mock(), mock<CancelListener>(), false).apply {
+            mOnlyQRCodeScanningRuntimeOverride = false
+            mQRCodeScanningDisabledByUser = true
+            onSaveInstanceState(savedState)
+        }
+        val store = getGiniCaptureKoin().get<CameraScanModeSessionStore>()
+        assertNull(store.get())
+
+        // When: the camera is restored from its saved state
+        newCameraFragmentImplWithActivity().onCreate(savedState)
+        // And: the user opens Help and goes back, which creates a new camera screen
+        val cameraAfterHelp = newCameraFragmentImplWithActivity()
+        cameraAfterHelp.onCreate(null)
+
+        // Then: the new camera screen is still in document capture mode
+        assertEquals(false, store.get())
+        assertEquals(false, cameraAfterHelp.mOnlyQRCodeScanningRuntimeOverride)
+        assertTrue(cameraAfterHelp.mQRCodeScanningDisabledByUser)
+    }
+
+    @Test
+    fun `integrator-configured QR-only mode wins over a remembered document capture mode`() {
+        // Given: the integrator configured QR-only mode, and the store holds document capture
+        GiniCapture.Builder()
+            .setQRCodeScanningEnabled(true)
+            .setOnlyQRCodeScanning(true)
+            .build()
+        val store = getGiniCaptureKoin().get<CameraScanModeSessionStore>()
+        store.set(onlyQrCodeScanning = false)
+
+        // When: a new camera screen is created
+        val newFragmentImpl = newCameraFragmentImplWithActivity()
+        newFragmentImpl.onCreate(null)
+
+        // Then: QR-only mode stays active
+        assertNull(newFragmentImpl.mOnlyQRCodeScanningRuntimeOverride)
+        assertTrue(newFragmentImpl.isOnlyQRCodeScanningEnabledForTest())
+    }
+
+    @Test
+    fun `enableDocumentCapture remembers nothing when the integrator configured QR-only mode`() {
+        GiniCapture.Builder()
+            .setQRCodeScanningEnabled(true)
+            .setOnlyQRCodeScanning(true)
+            .build()
+        val fragmentImpl = CameraFragmentImplWithoutQRCodeReader(mock(), mock<CancelListener>(), false)
+
+        fragmentImpl.enableDocumentCapture()
+
+        assertNull(getGiniCaptureKoin().get<CameraScanModeSessionStore>().get())
+    }
+
+    @Test
+    fun `Help menu stays visible after the user picked Scan another QR code`() {
+        GiniCapture.Builder().setQRCodeScanningEnabled(true).build()
+        val fragmentImpl = CameraFragmentImplWithoutQRCodeReader(mock(), mock<CancelListener>(), false)
+
+        fragmentImpl.enableOnlyQRScanning()
+
+        assertTrue(fragmentImpl.isOnlyQRCodeScanningEnabledForTest())
+        assertTrue(fragmentImpl.isHelpMenuVisible())
+    }
+
+    @Test
+    fun `Help menu is hidden when the integrator configured QR-only mode`() {
+        GiniCapture.Builder()
+            .setQRCodeScanningEnabled(true)
+            .setOnlyQRCodeScanning(true)
+            .build()
+        val fragmentImpl = CameraFragmentImplWithoutQRCodeReader(mock(), mock<CancelListener>(), false)
+
+        assertFalse(fragmentImpl.isHelpMenuVisible())
+    }
+
+    private fun newCameraFragmentImplWithActivity(): CameraFragmentImplWithoutQRCodeReader {
+        val activity = Robolectric.buildActivity(FragmentActivity::class.java).get()
+        val fragmentCallback = mock<FragmentImplCallback> {
+            on { this.activity } doReturn activity
+        }
+        return CameraFragmentImplWithoutQRCodeReader(fragmentCallback, mock<CancelListener>(), false)
+    }
+
+    // endregion
 
     private fun qrCodeDocument(): QRCodeDocument = QRCodeDocument.fromPaymentQRCodeData(paymentQRCodeData())
 

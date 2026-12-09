@@ -26,6 +26,7 @@ import net.gini.android.capture.ingredientbrand.GetIngredientBrandVisibleUseCase
 import net.gini.android.capture.ingredientbrand.IngredientBrandLoadingIndicatorAdapter
 import net.gini.android.capture.ingredientbrand.IngredientBrandScreen
 import net.gini.android.capture.internal.provider.GiniBankConfigurationProvider
+import net.gini.android.capture.internal.provider.CameraScanModeSessionStore
 import net.gini.android.capture.internal.provider.UnsupportedQrWarningSessionPin
 import net.gini.android.capture.view.CustomLoadingIndicatorAdapter
 import net.gini.android.capture.view.InjectedViewAdapterInstance
@@ -65,6 +66,22 @@ internal abstract class CameraFragmentExtension(
             UnsupportedQrWarningSessionPin by getGiniCaptureKoin().inject()
     private val getIngredientBrandVisibleUseCase:
             GetIngredientBrandVisibleUseCase by getGiniCaptureKoin().inject()
+    private val cameraScanModeSessionStore:
+            CameraScanModeSessionStore by getGiniCaptureKoin().inject()
+
+    /**
+     * Remembers the mode the user picked in the unsupported QR code dialog for the rest of the
+     * capture session, so a camera screen created later in the session starts in it (PP-4108).
+     */
+    protected fun rememberCameraScanMode(onlyQrCodeScanning: Boolean) {
+        cameraScanModeSessionStore.set(onlyQrCodeScanning)
+    }
+
+    /**
+     * The mode picked in the unsupported QR code dialog earlier in this capture session, or `null`
+     * when the user has not picked one.
+     */
+    protected fun rememberedCameraScanMode(): Boolean? = cameraScanModeSessionStore.get()
 
     /**
      * Owns every coroutine that waits for the QR-code education carousel — [onQrCodeRecognized]

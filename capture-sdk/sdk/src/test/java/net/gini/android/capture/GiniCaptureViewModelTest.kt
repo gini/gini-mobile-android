@@ -11,6 +11,7 @@ import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
 import net.gini.android.capture.internal.network.Configuration
+import net.gini.android.capture.internal.provider.CameraScanModeSessionStore
 import net.gini.android.capture.internal.provider.GiniBankConfigurationProvider
 import net.gini.android.capture.internal.provider.UnsupportedQrWarningSessionPin
 import net.gini.android.capture.internal.storage.ClientConfigurationStorage
@@ -27,6 +28,7 @@ class GiniCaptureViewModelTest {
     }
     private val configurationProvider = GiniBankConfigurationProvider()
     private val sessionPin = UnsupportedQrWarningSessionPin()
+    private val cameraScanModeSessionStore = CameraScanModeSessionStore()
 
     @Before
     fun setup() {
@@ -110,10 +112,26 @@ class GiniCaptureViewModelTest {
         assertThat(pinnedInNextSession).isTrue()
     }
 
+    @Test
+    fun `clearing the ViewModel forgets the camera mode picked in the unsupported QR dialog`() {
+        val viewModelStore = ViewModelStore()
+        viewModelStore.put("gini-capture", createViewModel())
+
+        // Given: the user picked "Scan another QR code" during this session
+        cameraScanModeSessionStore.set(onlyQrCodeScanning = true)
+
+        // When: the session ends (onCleared is called)
+        viewModelStore.clear()
+
+        // Then: the next session starts the camera in the default mode
+        assertThat(cameraScanModeSessionStore.get()).isNull()
+    }
+
     private fun createViewModel() = GiniCaptureViewModel(
         clientConfigurationStorage = clientConfigurationStorage,
         giniBankConfigurationProvider = configurationProvider,
         unsupportedQrWarningSessionPin = sessionPin,
+        cameraScanModeSessionStore = cameraScanModeSessionStore,
     )
 
     private fun configuration(

@@ -90,6 +90,7 @@ class GiniCaptureFragment(
                     getGiniCaptureKoin().get(),
                     getGiniCaptureKoin().get(),
                     getGiniCaptureKoin().get(),
+                    getGiniCaptureKoin().get(),
                 ) as T
         }
     }
