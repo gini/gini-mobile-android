@@ -22,10 +22,11 @@ import net.gini.android.capture.R as CaptureR
  * The Xray folder "/Banking Project/Help menu" (PP-3243…PP-3253, ticket PP-3885): the help menu
  * and its three sub-screens, each in English and in German, and the Back button of each screen.
  *
- * Each test sets the example app's per-app language itself ([AppLocaleRule]): English by default,
- * German with `@AppLocale(AppLocaleRule.GERMAN)`. So the result does not depend on the device
- * language. The expected texts are resolved by [HelpTexts] for the language the test names and
- * compared as plain strings, which is what lets a screen in the wrong language fail.
+ * Each test sets the example app's per-app language itself ([AppLocaleRule]), with
+ * `@AppLocale(AppLocaleRule.ENGLISH)` or `@AppLocale(AppLocaleRule.GERMAN)`. So the result does
+ * not depend on the device language. The expected texts are resolved by [HelpTexts] for the
+ * language the test names and compared as plain strings, which is what lets a screen in the
+ * wrong language fail.
  *
  * Per-app languages need Android 13 or newer. On older devices every test is skipped.
  */
@@ -48,12 +49,14 @@ class HelpScreenTests {
     private val helpScreen = HelpScreen()
 
     // The language each test expects is written in the test, not read back from the rule. So a
-    // German test whose @AppLocale is missing fails on the first title, instead of passing in English.
+    // German test whose @AppLocale is missing fails on the first title, instead of passing in the
+    // device language.
     private val english = Locale.forLanguageTag(AppLocaleRule.ENGLISH)
     private val german = Locale.forLanguageTag(AppLocaleRule.GERMAN)
 
     /** PP-3243: the help menu shows its title and the three options, in order. */
     @Test
+    @AppLocale(AppLocaleRule.ENGLISH)
     fun test01_helpMenu_showsTitleAndThreeItems() {
         openHelpMenu(english)
         helpScreen.assertHelpItems(helpItemTitles(english))
@@ -61,6 +64,7 @@ class HelpScreenTests {
 
     /** PP-3244: Back on the help menu opens the camera screen. */
     @Test
+    @AppLocale(AppLocaleRule.ENGLISH)
     fun test02_helpMenu_back_opensCamera() {
         openHelpMenu(english)
         helpScreen.clickBackButton()
@@ -69,6 +73,7 @@ class HelpScreenTests {
 
     /** PP-3245: "Tips for best results from photos" in English. */
     @Test
+    @AppLocale(AppLocaleRule.ENGLISH)
     fun test03_photoTips_english() {
         openHelpMenu(english)
         openPhotoTips(english)
@@ -77,6 +82,7 @@ class HelpScreenTests {
 
     /** PP-3246: Back on the photo tips screen opens the help menu. */
     @Test
+    @AppLocale(AppLocaleRule.ENGLISH)
     fun test04_photoTips_back_opensHelpMenu() {
         openHelpMenu(english)
         openPhotoTips(english)
@@ -94,6 +100,7 @@ class HelpScreenTests {
 
     /** PP-3248: "Supported formats" in English. */
     @Test
+    @AppLocale(AppLocaleRule.ENGLISH)
     fun test06_supportedFormats_english() {
         openHelpMenu(english)
         openSupportedFormats(english)
@@ -102,6 +109,7 @@ class HelpScreenTests {
 
     /** PP-3249: Back on the supported formats screen opens the help menu. */
     @Test
+    @AppLocale(AppLocaleRule.ENGLISH)
     fun test07_supportedFormats_back_opensHelpMenu() {
         openHelpMenu(english)
         openSupportedFormats(english)
@@ -119,6 +127,7 @@ class HelpScreenTests {
 
     /** PP-3251: "Import documents from other apps" in English. */
     @Test
+    @AppLocale(AppLocaleRule.ENGLISH)
     fun test09_fileImport_english() {
         openHelpMenu(english)
         openFileImport(english)
@@ -127,6 +136,7 @@ class HelpScreenTests {
 
     /** PP-3252: Back on the file import screen opens the help menu. */
     @Test
+    @AppLocale(AppLocaleRule.ENGLISH)
     fun test10_fileImport_back_opensHelpMenu() {
         openHelpMenu(english)
         openFileImport(english)

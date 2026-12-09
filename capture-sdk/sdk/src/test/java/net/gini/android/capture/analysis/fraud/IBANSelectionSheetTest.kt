@@ -2,6 +2,11 @@ package net.gini.android.capture.analysis.fraud
 
 import android.content.Context
 import androidx.annotation.StringRes
+import androidx.compose.material3.Text
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
@@ -11,6 +16,7 @@ import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.isSelected
@@ -21,7 +27,7 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.google.common.truth.Truth.assertThat
 import net.gini.android.capture.R
-import net.gini.android.capture.internal.iban.formatIbanForDisplay
+import net.gini.android.capture.internal.iban.formatIbanForSpeech
 import net.gini.android.capture.ui.components.GiniComposableStyleProviderConfig
 import net.gini.android.capture.ui.theme.GiniTheme
 import org.junit.Rule
@@ -129,6 +135,74 @@ class IBANSelectionSheetTest {
         composeRule.onAllNodes(isSelected()).assertCountEquals(1)
     }
 
+    @Test
+    fun `the sheet lists the IBANs of new arguments and forgets nothing it was told`() {
+        var args by mutableStateOf(ARGS)
+        composeRule.setContent {
+            GiniTheme {
+                IBANSelectionSheet(
+                    args = args,
+                    onDismiss = { dismissCount++ },
+                    onContinue = { continuedWith += it },
+                    composableProviderConfig = null,
+                )
+            }
+        }
+        row(QR_IBAN).click()
+        row(QR_IBAN).assertIsSelected()
+
+        args = ARGS.copy(printedIbans = listOf(IBANMismatchIban(FIRST_PRINTED_IBAN, hintCountryCode = "DE")))
+
+        composeRule.onAllNodes(isSelectable()).assertCountEquals(2)
+        row(SECOND_PRINTED_IBAN).assertDoesNotExist()
+        // The choice is the sheet's own state and outlives the new arguments
+        row(QR_IBAN).assertIsSelected()
+        continueButton().click()
+        assertReported(QR_IBAN)
+    }
+
+    @Test
+    fun `the sheet keeps the choice and the error when its host recomposes`() {
+        var hostRecompositions by mutableIntStateOf(0)
+        composeRule.setContent {
+            GiniTheme {
+                // Read here so the host recomposes while the sheet's inputs stay the same
+                Text(text = "$HOST_LABEL $hostRecompositions")
+                IBANSelectionSheet(
+                    args = ARGS,
+                    onDismiss = { dismissCount++ },
+                    onContinue = { continuedWith += it },
+                    composableProviderConfig = null,
+                )
+            }
+        }
+        continueButton().click()
+
+        hostRecompositions++
+        composeRule.onNodeWithText("$HOST_LABEL 1").assertExists()
+        errorText().assertExists()
+
+        row(FIRST_PRINTED_IBAN).click()
+        hostRecompositions++
+        composeRule.onNodeWithText("$HOST_LABEL 2").assertExists()
+
+        row(FIRST_PRINTED_IBAN).assertIsSelected()
+        errorText().assertDoesNotExist()
+        continueButton().click()
+        assertReported(FIRST_PRINTED_IBAN)
+    }
+
+    @Test
+    fun `every Continue without a choice keeps the error and reports nothing`() {
+        setSheet(expectTablet = false)
+
+        continueButton().click()
+        continueButton().click()
+
+        errorText().assertExists()
+        assertNothingReported()
+    }
+
     // endregion
 
     // region Tablet: dialog
@@ -200,11 +274,13 @@ class IBANSelectionSheetTest {
     }
 
     /**
-     * The row of [iban]. A row is one merged node holding the label and the formatted IBAN as
-     * texts; the label repeats on the printed rows, so the IBAN identifies the row.
+     * The row of [iban]. A row is one node described by its label and the spelled-out IBAN; the
+     * label repeats on the printed rows, so the IBAN identifies the row.
      */
     private fun row(iban: String): SemanticsNodeInteraction =
-        composeRule.onNode(hasText(formatIbanForDisplay(iban)) and isSelectable())
+        composeRule.onNode(
+            hasContentDescription(formatIbanForSpeech(iban), substring = true) and isSelectable()
+        )
 
     private fun continueButton(): SemanticsNodeInteraction =
         composeRule.onNode(hasText(string(R.string.gc_fraud_select_iban_continue)) and hasClickAction())
@@ -239,6 +315,7 @@ class IBANSelectionSheetTest {
         const val QR_IBAN = "PL61109010140000071219812874"
         const val FIRST_PRINTED_IBAN = "DE89370400440532013000"
         const val SECOND_PRINTED_IBAN = "AT611904300234573201"
+        const val HOST_LABEL = "Host"
 
         val ALL_IBANS = listOf(QR_IBAN, FIRST_PRINTED_IBAN, SECOND_PRINTED_IBAN)
 

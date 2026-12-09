@@ -1,84 +1,85 @@
 package net.gini.android.bank.sdk.exampleapp.ui.resources
 
+import android.app.LocaleManager
 import android.os.Build
-import android.os.SystemClock
+import android.os.LocaleList
+import androidx.annotation.RequiresApi
 import androidx.test.platform.app.InstrumentationRegistry
-import androidx.test.uiautomator.UiDevice
-import org.junit.Assume
+import org.junit.Assert.assertEquals
+import org.junit.AssumptionViolatedException
 import org.junit.rules.TestRule
 import org.junit.runner.Description
 import org.junit.runners.model.Statement
 
 /**
- * The per-app language a test runs in, as a tag of the example app's `res/xml/locale_configs.xml`.
- * A test without this annotation runs in [AppLocaleRule.ENGLISH].
+ * Runs the test with the example app in the language [tag] (a BCP 47 tag, e.g. `de-DE`). Needs
+ * [AppLocaleRule] in the test class. The tag must be one of the app's own locales in
+ * `res/xml/locale_configs.xml`.
  */
 @Retention(AnnotationRetention.RUNTIME)
 @Target(AnnotationTarget.FUNCTION)
 annotation class AppLocale(val tag: String)
 
 /**
- * Sets the example app's per-app language for one test, so the test does not depend on the
- * device language.
+ * Switches the example app's own language for a test annotated with [AppLocale], and leaves every
+ * other test alone. The device language is not touched.
  *
- * Give it an order below the activity rule's, so the language is set before the app starts. The
- * system applies the switch asynchronously, so the rule waits until the system reports the
- * requested language, and fails the test when it does not: a language test must never go on in
- * the device language. The language is cleared again after the test, pass or fail.
+ * It uses the per-app language of Android 13 (`LocaleManager.applicationLocales`). The
+ * instrumentation runs in the app's process, so this is the app setting its own language: no shell
+ * command and no permission. Below API 33 the test is skipped, not failed.
  *
- * Per-app languages exist from Android 13 on. On older devices the test is skipped.
+ * Declare it so that it wraps the activity rule — the language must be set before `MainActivity`
+ * starts, and again on every [RetryRule] attempt:
+ *
+ *     @get:Rule(order = Int.MIN_VALUE + 1)
+ *     val appLocaleRule = AppLocaleRule()
+ *
+ * The setting is kept by the system, not in the app's data, so it is reset in `finally`, also
+ * when the test fails, and does not rely on `clearPackageData`.
  */
 class AppLocaleRule : TestRule {
 
-    private val device: UiDevice
-        get() = UiDevice.getInstance(InstrumentationRegistry.getInstrumentation())
-
     override fun apply(base: Statement, description: Description): Statement {
-        val tag = description.getAnnotation(AppLocale::class.java)?.tag ?: ENGLISH
+        val appLocale = description.getAnnotation(AppLocale::class.java) ?: return base
         return object : Statement() {
             override fun evaluate() {
-                Assume.assumeTrue(
-                    "Per-app language needs Android 13+",
-                    Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
-                )
+                if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+                    throw AssumptionViolatedException("App locale needs API 33")
+                }
+                val requested = LocaleList.forLanguageTags(appLocale.tag)
                 try {
-                    setAppLocale(tag)
+                    setApplicationLocales(requested)
+                    assertEquals(
+                        "The app locale was not applied",
+                        requested,
+                        applicationLocales()
+                    )
                     base.evaluate()
                 } finally {
-                    // Without --locales the command sets an empty list. An empty string cannot be
-                    // passed instead: executeShellCommand splits on spaces and keeps the quotes.
-                    // Best effort: a failure here must not replace the failure of the test.
-                    runCatching {
-                        device.executeShellCommand("cmd locale set-app-locales ${AppResources.packageName}")
-                    }
+                    setApplicationLocales(LocaleList.getEmptyLocaleList())
                 }
             }
         }
     }
 
-    private fun setAppLocale(tag: String) {
-        val packageName = AppResources.packageName
-        device.executeShellCommand("cmd locale set-app-locales $packageName --locales $tag")
-        val end = SystemClock.uptimeMillis() + APPLY_TIMEOUT_MS
-        var reported = reportedAppLocales(packageName)
-        while (!reported.contains("[$tag]") && SystemClock.uptimeMillis() < end) {
-            SystemClock.sleep(POLL_MS)
-            reported = reportedAppLocales(packageName)
-        }
-        if (!reported.contains("[$tag]")) {
-            throw AssertionError("App locale '$tag' not applied, system reports: $reported")
-        }
+    @RequiresApi(Build.VERSION_CODES.TIRAMISU)
+    private fun setApplicationLocales(locales: LocaleList) {
+        localeManager().applicationLocales = locales
+        // The new configuration reaches the app's process on the main thread.
+        InstrumentationRegistry.getInstrumentation().waitForIdleSync()
     }
 
-    /** Reads e.g. `Locales for <package> for user 0 are [de-DE]`. */
-    private fun reportedAppLocales(packageName: String): String =
-        device.executeShellCommand("cmd locale get-app-locales $packageName").trim()
+    @RequiresApi(Build.VERSION_CODES.TIRAMISU)
+    private fun applicationLocales(): LocaleList = localeManager().applicationLocales
+
+    @RequiresApi(Build.VERSION_CODES.TIRAMISU)
+    private fun localeManager(): LocaleManager =
+        InstrumentationRegistry.getInstrumentation().targetContext
+            .getSystemService(LocaleManager::class.java)
 
     companion object {
+        /** The two languages of the example app, `res/xml/locale_configs.xml`. */
         const val ENGLISH = "en-GB"
         const val GERMAN = "de-DE"
-
-        private const val APPLY_TIMEOUT_MS = 5_000L
-        private const val POLL_MS = 200L
     }
 }
