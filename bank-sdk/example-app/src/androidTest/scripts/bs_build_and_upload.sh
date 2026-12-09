@@ -8,7 +8,7 @@ set -e
 #         Short names are auto-prefixed with the test package; fully-qualified names
 #         are used as-is. With no target, the full test package runs.
 #         Examples: CaptureScreenTests
-#                   HelpScreenTests#test7_clickHelpButtonAndVerifyContentOnHelpScreen
+#                   HelpScreenTests#test01_helpMenu_showsTitleAndThreeItems
 #
 # For sharded runs, prefer the preset wrappers in this directory:
 #   bs_run_group_ui.sh             – Capture / Onboarding / Help
@@ -19,6 +19,7 @@ set -e
 #   bs_run_group_creditnote.sh     – Credit Note warning bottom sheet
 #   bs_run_group_ingredientbrand.sh           – Ingredient brand (badge + Gini indicator)
 #   bs_run_group_ingredientbrand_education.sh – Ingredient brand during the education (animations ON)
+#   bs_run_group_help.sh           – the Xray "Help menu" folder (PP-3885)
 #   bs_run_group_smoke.sh          – the Xray smoke selection (the release gate)
 #   bs_run_all_groups.sh           – builds+uploads ONCE, then triggers every shard
 #   bs_run_release.sh              – the shards in this release's scope (see its header)
@@ -98,7 +99,7 @@ DEVICE_2="Google Pixel 10 Pro-16.0"
 # Pass one or more test targets as arguments (classes or Class#method), or leave empty
 # to run the whole package. Short names are auto-prefixed with the test package, e.g.:
 #   NoResultsTests
-#   HelpScreenTests#test7_clickHelpButtonAndVerifyContentOnHelpScreen
+#   HelpScreenTests#test01_helpMenu_showsTitleAndThreeItems
 TEST_PACKAGE="net.gini.android.bank.sdk.exampleapp.ui.testcases"
 TEST_TARGETS=("$@")
 

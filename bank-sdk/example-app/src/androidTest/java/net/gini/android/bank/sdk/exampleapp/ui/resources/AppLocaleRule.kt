@@ -76,4 +76,10 @@ class AppLocaleRule : TestRule {
     private fun localeManager(): LocaleManager =
         InstrumentationRegistry.getInstrumentation().targetContext
             .getSystemService(LocaleManager::class.java)
+
+    companion object {
+        /** The two languages of the example app, `res/xml/locale_configs.xml`. */
+        const val ENGLISH = "en-GB"
+        const val GERMAN = "de-DE"
+    }
 }

@@ -85,6 +85,14 @@ Also triggered by `bs_run_all_groups.sh`.
 
 `bs_run_all_groups.sh` runs only `OnboardingNavigationTests` in its `onboarding` group, because `OnboardingScreenTests` already runs in its `ui` group.
 
+### Help menu shard (PP-3885)
+
+| Script | Classes | Notes |
+|---|---|---|
+| `bs_run_group_help.sh` | `HelpScreenTests` | Every test mapped to the Xray folder "Help menu" (PP-3243…PP-3253), in one build; the script names the case of each test. The help menu and its three sub-screens (photo tips, supported formats, file import), each in English and in German, plus the Back button of each screen. Each test sets the example app's per-app language itself before the app starts, so the device language does not matter and there is no second build (needs Android 13+). No network. |
+
+`bs_run_all_groups.sh` has no `help` group, because `HelpScreenTests` already runs in its `ui` group.
+
 ### Error and No Results screens shard (PP-3918)
 
 | Script | Classes | Notes |
