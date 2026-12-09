@@ -252,6 +252,7 @@ class CameraFragmentImplTest {
         fragmentImpl.mIsUnsupportedQRDialogShowing = false
         fragmentImpl.mUnsupportedQRCodePopup = mock { on { isShown } doReturn true }
         fragmentImpl.mPaymentQRCodePopup = mock { on { isShown } doReturn false }
+        fragmentImpl.qrCodeEducationPopup = mockk { every { isShowing() } returns false }
         fragmentImpl.mImageFrame = mock()
         fragmentImpl.mIbanDetectedTextView = mock()
 
@@ -261,6 +262,30 @@ class CameraFragmentImplTest {
         // Then: the banner is hidden and the IBAN overlay is shown (pre-existing behavior)
         verify(fragmentImpl.mUnsupportedQRCodePopup).hide()
         verify(fragmentImpl.mIbanDetectedTextView).visibility = View.VISIBLE
+    }
+
+    @Test
+    fun `does not show IBAN label when IBANs are detected while the QR code education overlay is shown`() {
+        // Given: the education half of the QR-code step is on screen. It never shows
+        // mPaymentQRCodePopup, so that popup reports "not shown" for the whole step.
+        val activityController = Robolectric.buildActivity(FragmentActivity::class.java)
+        val fragmentCallback = mock<FragmentImplCallback> {
+            on { activity } doReturn activityController.get()
+        }
+        val fragmentImpl = CameraFragmentImplWithoutQRCodeReader(fragmentCallback, mock<CancelListener>(), false)
+        fragmentImpl.mIsUnsupportedQRDialogShowing = false
+        fragmentImpl.mUnsupportedQRCodePopup = mock { on { isShown } doReturn false }
+        fragmentImpl.mPaymentQRCodePopup = mock { on { isShown } doReturn false }
+        fragmentImpl.qrCodeEducationPopup = mockk { every { isShowing() } returns true }
+        fragmentImpl.mImageFrame = mock()
+        fragmentImpl.mIbanDetectedTextView = mock()
+
+        // When: the IBAN recognizer, still fed by the live preview, reports an IBAN
+        fragmentImpl.handleIBANsDetected(listOf("DE75 5121 0800 1245 1261 99"))
+
+        // Then: the IBAN label stays hidden behind the "QR code detected" overlay
+        verify(fragmentImpl.mIbanDetectedTextView, never()).visibility = View.VISIBLE
+        verify(fragmentImpl.mIbanDetectedTextView).visibility = View.GONE
     }
 
     @Test

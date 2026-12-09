@@ -2517,7 +2517,11 @@ class CameraFragmentImpl extends CameraFragmentExtension implements CameraFragme
         // mIsUnsupportedQRDialogShowing: the filter is released while the unsupported QR code
         // dialog is visible, but an in-flight recognition result may still arrive after the
         // dialog is shown — it must not dismiss a dialog that awaits an explicit user choice.
-        if (!ibans.isEmpty() && !isPaymentQRCodeDetectionInProgress() && !mIsUnsupportedQRDialogShowing) {
+        // qrCodeEducationPopup: the education half of the QR-code step never shows
+        // mPaymentQRCodePopup, so isPaymentQRCodeDetectionInProgress() is false while its overlay
+        // is up — without this check the IBAN label appears behind that overlay.
+        if (!ibans.isEmpty() && !isPaymentQRCodeDetectionInProgress() && !mIsUnsupportedQRDialogShowing
+                && !qrCodeEducationPopup.isShowing()) {
             mUnsupportedQRCodePopup.hide();
             showIBANsDetectedOnScreen(ibans);
         } else {
