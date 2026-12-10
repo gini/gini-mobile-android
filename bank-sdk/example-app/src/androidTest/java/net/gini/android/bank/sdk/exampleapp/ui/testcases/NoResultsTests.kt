@@ -56,6 +56,12 @@ class NoResultsTests {
     /**
      * TC-020 / PP-3435 (smoke) and the upload half of PP-2904. The camera half is
      * [ErrorAndNoResultScreenMockBackendTests.test9_cameraPhotoNoResults_showsNoResultScreen].
+     *
+     * PP-2958 — single-page invalid invoice uploaded as a picture. On Android the expected result
+     * is the No Results screen, not the "Error" dialog the case names: the SDK analyses a readable
+     * non-invoice and finds nothing to extract (decided 2026-12-09). An error dialog only appears
+     * for a technically broken file (password-protected, too large, too many pages), which is not
+     * what this case is about.
      */
     @Test
     fun test1_uploadInvalidImageAndClickEnterManuallyButton_NavigatesToMainScreen() {

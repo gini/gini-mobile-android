@@ -112,4 +112,38 @@ class CaptureScreenTests {
         captureScreen.clickCameraButton()
     }
 
+    /**
+     * Xray PP-2944 (flash default setting off): with the configuration left at its defaults the
+     * "Flash default state" switch is off, and the camera opens with the flash off.
+     */
+    @Test
+    fun test5_flashDefaultSettingOff_switchOffAndFlashOff() {
+        assumeFlashAvailable()
+        mainScreen.clickSettingButton()
+        configurationScreen.assertDisplayFlashButtonSwitchIsOn()
+        configurationScreen.assertFlashOnByDefaultSwitchIsOff()
+        pressBack()
+        mainScreen.clickPhotoPaymentButton()
+        onboardingScreen.clickSkipButtonIfPresent()
+        captureScreen.assertCameraTriggerIsDisplayed()
+        captureScreen.assertFlashIconIsDisplayed()
+        captureScreen.assertFlashIconIsOff()
+    }
+
+    /**
+     * Xray PP-2944 (flash not visible): with "Display flash button" turned off, the camera screen
+     * shows no flash button at all.
+     */
+    @Test
+    fun test6_displayFlashButtonOff_flashButtonNotVisible() {
+        assumeFlashAvailable()
+        mainScreen.clickSettingButton()
+        configurationScreen.clickDisplayFlashButtonSwitch()
+        configurationScreen.assertFlashOnByDefaultSwitchIsOff()
+        pressBack()
+        mainScreen.clickPhotoPaymentButton()
+        onboardingScreen.clickSkipButtonIfPresent()
+        captureScreen.assertCameraTriggerIsDisplayed()
+        captureScreen.assertFlashButtonIsNotDisplayed()
+    }
 }

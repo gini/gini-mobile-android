@@ -135,6 +135,94 @@ internal class ComposeSheetFinder(
         }
     }
 
+    /**
+     * Whether the node with [text] sits inside the sheet's scrolling column, i.e. scrolls with the
+     * content instead of being fixed below it. Scrolls to the node first.
+     *
+     * The column is found as the scrollable node in the sheet. Compose marks a `verticalScroll`
+     * node scrollable only while its content is taller than the viewport; for content that fits,
+     * the node is looked up by the class name Compose gives a vertical scroll container
+     * ([SCROLL_VIEW_CLASS]). Returns `false` when neither is found, so call it when the content is
+     * long (e.g. with the fraud warning's protection text expanded).
+     */
+    /**
+     * Whether the sheet's content is taller than its window, so it can scroll. Compose marks a
+     * `verticalScroll` node scrollable only while it has somewhere to scroll.
+     */
+    fun hasScrollableContent(): Boolean =
+        try {
+            container()?.hasObject(By.scrollable(true)) == true
+        } catch (_: StaleObjectException) {
+            false
+        }
+
+    fun isInsideScrollableContent(text: String): Boolean {
+        if (scrollToText(text) == null) return false
+        return try {
+            val box = container()
+            val scrollable = box?.findObject(By.scrollable(true))
+                ?: box?.findObject(By.clazz(SCROLL_VIEW_CLASS))
+            scrollable?.hasObject(By.text(text)) == true
+        } catch (_: StaleObjectException) {
+            false
+        }
+    }
+
+    /**
+     * The distinct content descriptions in the sheet that contain any of [needles], collected
+     * while the sheet is walked from top to bottom, in the order they were first seen.
+     *
+     * Used to count IBAN rows: a row exposes one description, "label, spoken IBAN, hint", and is
+     * off the accessibility tree once scrolled out of view, so the sheet is scrolled through and
+     * every viewport is read. The walk starts at the top when [canScrollUp] allows it, otherwise
+     * where the sheet is now (call it right after the sheet opened).
+     *
+     * Limitation: rows are told apart by their description only. Two rows with the same label,
+     * IBAN and hint read the same and count once, so this proves that an IBAN is not repeated
+     * under a *different* label (the QR code IBAN listed again as a printed one), not that an
+     * identical row is never repeated.
+     */
+    fun collectDescriptionsTopToBottom(needles: List<String>): List<String> {
+        if (canScrollUp) {
+            var upSteps = 0
+            while (upSteps < MAX_SCROLLS && scrollStep(Direction.UP)) upSteps++
+        }
+        val seen = LinkedHashSet<String>()
+        var downSteps = 0
+        do {
+            seen += visibleDescriptions().filter { description -> needles.any { it in description } }
+            val moved = downSteps < MAX_SCROLLS && scrollStep(Direction.DOWN)
+            downSteps++
+        } while (moved)
+        return seen.toList()
+    }
+
+    /**
+     * Swipes down on the sheet, starting just below its top edge (the drag handle or the title,
+     * never the status bar above the sheet) and ending near the bottom of the screen. Returns
+     * `false` when the sheet is not open.
+     */
+    fun swipeDownFromTop(): Boolean {
+        val bounds = try {
+            container()?.visibleBounds
+        } catch (_: StaleObjectException) {
+            null
+        }
+        if (bounds == null || bounds.isEmpty) return false
+        val startY = bounds.top + (bounds.height() * SWIPE_START_FRACTION).toInt()
+        val endY = (device.displayHeight * SWIPE_END_FRACTION).toInt()
+        return device.swipe(bounds.centerX(), startY, bounds.centerX(), endY, SWIPE_STEPS)
+    }
+
+    private fun visibleDescriptions(): List<String> =
+        try {
+            container()?.findObjects(By.desc(ANY_TEXT)).orEmpty()
+                .filterNot { it.visibleBounds.isEmpty }
+                .mapNotNull { it.contentDescription }
+        } catch (_: StaleObjectException) {
+            emptyList()
+        }
+
     private fun anchor(): UiObject2? =
         anchorTexts().firstNotNullOfOrNull { text ->
             try {
@@ -195,5 +283,17 @@ internal class ComposeSheetFinder(
         const val SCROLL_PERCENT = 0.6f
         const val POLL_INTERVAL = 200L
         val ANY_TEXT: Pattern = Pattern.compile(".+", Pattern.DOTALL)
+
+        /** The class name Compose reports for a vertically scrolling node. */
+        const val SCROLL_VIEW_CLASS = "android.widget.ScrollView"
+
+        /** [swipeDownFromTop] starts this far into the sheet, as a share of its height. */
+        const val SWIPE_START_FRACTION = 0.04f
+
+        /** [swipeDownFromTop] ends this far down the screen, as a share of its height. */
+        const val SWIPE_END_FRACTION = 0.9f
+
+        /** About 100 ms (5 ms per step): a fling, which closes a draggable sheet. */
+        const val SWIPE_STEPS = 20
     }
 }

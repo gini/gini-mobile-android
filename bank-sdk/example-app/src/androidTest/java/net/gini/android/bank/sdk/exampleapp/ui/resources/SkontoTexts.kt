@@ -1,8 +1,13 @@
 package net.gini.android.bank.sdk.exampleapp.ui.resources
 
+import android.content.Context
+import android.content.res.Configuration
+import android.os.LocaleList
+import androidx.annotation.StringRes
 import androidx.test.platform.app.InstrumentationRegistry
 import java.math.BigDecimal
 import java.math.RoundingMode
+import java.util.Locale
 
 /**
  * The Skonto texts of the Return Assistant screen, built the way the SDK builds them, so a test
@@ -66,4 +71,98 @@ object SkontoTexts {
     /** A one-argument format string with the argument removed, for "contains" checks. */
     fun templateWithoutArgument(resId: Int): String =
         context.getString(resId).replace("%1\$s", "").trim()
+
+    // region texts in a given locale (PP-4163)
+    //
+    // The functions above read the device's — or the app's — current language. The ones below
+    // read the language a test names, the way HelpTexts does: a configuration that holds only
+    // [Locale], so the expected text does not depend on whether the per-app language reached
+    // the instrumentation context, and a screen in the wrong language fails the comparison.
+
+    private fun localizedContext(locale: Locale): Context {
+        val configuration = Configuration(context.resources.configuration).apply {
+            setLocales(LocaleList(locale))
+        }
+        return context.createConfigurationContext(configuration)
+    }
+
+    /**
+     * [resId] in [locale], formatted with [args]. Without arguments the raw template comes back,
+     * placeholders included — `getString(id, *emptyArray())` would try to format it and throw on
+     * the first `%1$s`.
+     */
+    fun string(@StringRes resId: Int, locale: Locale, vararg args: Any): String {
+        val localized = localizedContext(locale)
+        return if (args.isEmpty()) localized.getString(resId) else localized.getString(resId, *args)
+    }
+
+    /** [remainingDays] with the plural rules and words of [locale]. */
+    fun remainingDays(days: Int, locale: Locale): String {
+        val localized = localizedContext(locale)
+        return if (days != 0) {
+            localized.resources.getQuantityString(
+                net.gini.android.bank.sdk.R.plurals.days,
+                days,
+                days.toString()
+            )
+        } else {
+            localized.getString(net.gini.android.bank.sdk.R.string.days_zero)
+        }
+    }
+
+    /** [normalMessage] in [locale], e.g. "Zahlung in 7 Tagen: 3% Skonto". */
+    fun normalMessage(days: Int, percentage: String, locale: Locale): String =
+        string(
+            net.gini.android.bank.sdk.R.string.gbs_skonto_section_discount_info_banner_normal_message,
+            locale,
+            remainingDays(days, locale),
+            percent(percentage)
+        )
+
+    /**
+     * The template [resId] in [locale] as a full-match pattern: the literal parts escaped, and
+     * every `%n$s` placeholder either the escaped value [fixedArgs] holds for `n`, or `.+`.
+     *
+     * For texts whose values come from the API rather than from the test: against the real
+     * backend the remaining days shrink every day, and the expired fixture's percentage is
+     * whatever the extraction returns. Fixing what is known and leaving the rest open still
+     * tells one banner variant from another, which is the point of the assertion.
+     */
+    fun templatePattern(@StringRes resId: Int, locale: Locale, fixedArgs: Map<Int, String> = emptyMap()): Regex {
+        val template = string(resId, locale)
+        val pattern = StringBuilder()
+        var literalStart = 0
+        PLACEHOLDER.findAll(template).forEach { placeholder ->
+            pattern.append(Regex.escape(template.substring(literalStart, placeholder.range.first)))
+            val argument = fixedArgs[placeholder.groupValues[1].toInt()]
+            pattern.append(argument?.let { Regex.escape(it) } ?: ANY_VALUE)
+            literalStart = placeholder.range.last + 1
+        }
+        pattern.append(Regex.escape(template.substring(literalStart)))
+        return Regex(pattern.toString())
+    }
+
+    /**
+     * The normal info-banner message in [locale] with the days and the percentage each either
+     * fixed or open (`null`). Argument order follows `getInfoBannerText` in the SDK: the
+     * remaining days are `%1$s`, the percentage `%2$s`.
+     */
+    fun normalMessagePattern(locale: Locale, days: Int? = null, percentage: String? = null): Regex {
+        val fixed = buildMap<Int, String> {
+            days?.let { put(1, remainingDays(it, locale)) }
+            percentage?.let { put(2, percent(it)) }
+        }
+        return templatePattern(
+            net.gini.android.bank.sdk.R.string.gbs_skonto_section_discount_info_banner_normal_message,
+            locale,
+            fixed
+        )
+    }
+
+    /** A `%n$s` (or `%n$d`) placeholder; group 1 is `n`. */
+    private val PLACEHOLDER = Regex("%(\\d+)\\$[sd]")
+
+    private const val ANY_VALUE = ".+"
+
+    // endregion
 }

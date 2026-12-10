@@ -1,5 +1,9 @@
 package net.gini.android.bank.sdk.exampleapp.ui.screens
 
+import android.content.Context
+import android.content.res.Configuration
+import android.os.LocaleList
+import androidx.annotation.StringRes
 import androidx.test.platform.app.InstrumentationRegistry
 import java.util.IllformedLocaleException
 import java.util.Locale
@@ -78,6 +82,52 @@ internal object FraudTexts {
     /** The country code of [iban]: its first two characters. */
     fun ibanCountry(iban: String): String =
         iban.filterNot { it.isWhitespace() }.take(COUNTRY_CODE_LENGTH).uppercase()
+
+    // ── Texts in a given language (PP-4163) ────────────────────────────────────────────────────
+    //
+    // The helpers above read the app context, so they follow the language the app runs in. The
+    // ones below read capture-sdk's resources in a configuration that holds only [locale], as
+    // `HelpTexts.string` does: the expected text then does not depend on the app's language, and
+    // a warning that stayed in the wrong language fails the comparison.
+
+    /** [string] in [locale] only, whatever language the app runs in. */
+    fun string(@StringRes resId: Int, locale: Locale): String = localizedContext(locale).getString(resId)
+
+    /**
+     * [countryName] for a warning shown in [locale]: the country names follow the language of the
+     * SDK's strings, so the name language is `gc_fraud_country_name_locale` resolved in [locale].
+     */
+    fun countryName(code: String, locale: Locale): String {
+        val nameLocale = Locale.forLanguageTag(string(CaptureR.string.gc_fraud_country_name_locale, locale))
+        val name = try {
+            Locale.Builder().setRegion(code.uppercase()).build().getDisplayCountry(nameLocale)
+        } catch (_: IllformedLocaleException) {
+            null
+        }
+        return name?.takeIf { it.isNotBlank() && !it.equals(code, ignoreCase = true) } ?: code
+    }
+
+    /** [senderLine] in [locale], e.g. "Martin Braun Backmittel und Essenzen KG · Deutschland". */
+    fun senderLine(senderName: String, senderCountryCode: String, locale: Locale): String =
+        localizedContext(locale).getString(
+            CaptureR.string.gc_fraud_sender_with_country,
+            senderName,
+            countryName(senderCountryCode, locale)
+        )
+
+    /** [countryHint] in [locale], e.g. "Aus Slowakei, nicht aus dem Land des Absenders". */
+    fun countryHint(countryCode: String, locale: Locale): String =
+        localizedContext(locale).getString(
+            CaptureR.string.gc_fraud_iban_country_hint,
+            countryName(countryCode, locale)
+        )
+
+    private fun localizedContext(locale: Locale): Context {
+        val configuration = Configuration(targetContext.resources.configuration).apply {
+            setLocales(LocaleList(locale))
+        }
+        return targetContext.createConfigurationContext(configuration)
+    }
 
     private const val IBAN_BLOCK_SIZE = 4
 

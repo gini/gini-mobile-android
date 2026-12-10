@@ -18,6 +18,7 @@ import net.gini.android.bank.sdk.exampleapp.ui.resources.SimpleIdlingResource
 import org.hamcrest.Matcher
 import org.hamcrest.Matchers.allOf
 import org.hamcrest.Matchers.anyOf
+import org.hamcrest.Matchers.not
 
 class CaptureScreen {
     private val device = UiDevice.getInstance(InstrumentationRegistry.getInstrumentation())
@@ -131,14 +132,60 @@ class CaptureScreen {
         return this
     }
 
+    /**
+     * [clickFiles] for the Files app entry labelled [label]. The entry shows the system Files
+     * app's own label, which follows the app's language: "Dateien" in German.
+     */
+    fun clickFilesLabelled(label: String): CaptureScreen {
+        withIdlingResource()
+        onView(
+            allOf(withId(net.gini.android.capture.R.id.gc_app_label), withText(label))
+        ).perform(click())
+        return this
+    }
+
+    /**
+     * [clickFiles] for a test that runs the app in German (`@AppLocale`). The entry is the system
+     * Files app's own label, and the chooser loads it in the app's language: "Dateien" in German,
+     * so the English-only [clickFiles] finds nothing (PP-4163, `SkontoScreenTests#test6`).
+     */
+    fun clickFilesInEnglishOrGerman(): CaptureScreen {
+        withIdlingResource()
+        onView(
+            allOf(
+                withId(net.gini.android.capture.R.id.gc_app_label),
+                anyOf(withText(FILES_APP_LABEL_EN), withText(FILES_APP_LABEL_DE))
+            )
+        ).perform(click())
+        return this
+    }
+
     fun withIdlingResource() {
         val idlingResource = SimpleIdlingResource(500)
         IdlingRegistry.getInstance().register(idlingResource)
         idlingResource.waitForIdle()
     }
 
+    /** The camera screen is up: its trigger button is shown. */
+    fun assertCameraTriggerIsDisplayed(): CaptureScreen {
+        onView(withId(net.gini.android.capture.R.id.gc_button_camera_trigger)).check(matches(isDisplayed()))
+        return this
+    }
+
+    /** Neither the flash button nor its On/Off subtitle is shown on the camera screen. */
+    fun assertFlashButtonIsNotDisplayed(): CaptureScreen {
+        onView(withId(net.gini.android.capture.R.id.gc_button_flash)).check(matches(not(isDisplayed())))
+        onView(withId(net.gini.android.capture.R.id.gc_camera_flash_button_subtitle))
+            .check(matches(not(isDisplayed())))
+        return this
+    }
+
     private companion object {
         /** The same wait the "Scan" text check used on its own before. */
         const val CAMERA_SCREEN_TIMEOUT_MS = 5_000L
+
+        /** The system Files app's label, as the file chooser shows it in each app language. */
+        const val FILES_APP_LABEL_EN = "Files"
+        const val FILES_APP_LABEL_DE = "Dateien"
     }
 }

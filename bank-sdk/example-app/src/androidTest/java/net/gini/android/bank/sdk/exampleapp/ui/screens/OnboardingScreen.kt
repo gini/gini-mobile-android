@@ -1,6 +1,7 @@
 package net.gini.android.bank.sdk.exampleapp.ui.screens
 
 import android.os.SystemClock
+import android.widget.ImageView
 import androidx.test.espresso.Espresso.onView
 import androidx.test.espresso.NoMatchingViewException
 import androidx.test.espresso.action.ViewActions.click
@@ -10,7 +11,9 @@ import androidx.test.espresso.matcher.ViewMatchers.withId
 import androidx.test.espresso.matcher.ViewMatchers.withText
 import androidx.test.espresso.assertion.ViewAssertions.matches
 import androidx.test.espresso.matcher.ViewMatchers.isClickable
+import androidx.test.espresso.matcher.ViewMatchers.isDescendantOfA
 import androidx.test.espresso.matcher.ViewMatchers.isDisplayed
+import androidx.test.espresso.matcher.ViewMatchers.withContentDescription
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.UiSelector
@@ -131,6 +134,55 @@ class OnboardingScreen {
         onView(withId(net.gini.android.capture.R.id.gc_get_started)).check(matches(visibility))
         return this
     }
+
+    /**
+     * Checks the body text (`gc_message`) of a page. The neighbour pages are attached too, each with
+     * its own `gc_message`, but every page has a different text, so [messageRes] picks one view.
+     */
+    fun checkPageMessage(messageRes: Int): OnboardingScreen {
+        onView(
+            allOf(
+                withId(net.gini.android.capture.R.id.gc_message), withText(messageRes)
+            )
+        ).check(matches(isDisplayed()))
+        return this
+    }
+
+    /**
+     * Checks that the illustration of the page with [titleRes] is displayed and holds an image.
+     *
+     * The default pages inject an `ImageView` into `gc_injected_icon_container`
+     * (`ImageOnboardingIllustrationAdapter.onCreateView`) whose content description is the page
+     * title. The container is empty until the adapter has injected the view, so the check targets
+     * the injected `ImageView`, not the container. The title as content description tells it apart
+     * from the attached neighbour pages' illustrations.
+     */
+    fun checkPageIllustrationDisplayed(titleRes: Int): OnboardingScreen {
+        onView(
+            allOf(
+                isDescendantOfA(withId(net.gini.android.capture.R.id.gc_injected_icon_container)),
+                withContentDescription(titleRes)
+            )
+        ).check(matches(isDisplayed()))
+            .check { view, noViewFoundException ->
+                if (noViewFoundException != null) throw noViewFoundException
+                if ((view as? ImageView)?.drawable == null) {
+                    throw AssertionError("Onboarding illustration is not an ImageView with an image: $view")
+                }
+            }
+        return this
+    }
+
+    /**
+     * Whether the onboarding pager appears within [timeoutMs]. Meant for "not shown" checks: it
+     * returns `false` instead of failing, so the caller states the expectation and its message.
+     * `gc_onboarding_viewpager` exists only in the onboarding layouts, so the camera screen cannot
+     * match it.
+     */
+    fun isOnboardingShown(timeoutMs: Long): Boolean =
+        device.findObject(
+            UiSelector().resourceId(AppResources.resId("gc_onboarding_viewpager"))
+        ).waitForExists(timeoutMs)
 
     private companion object {
         const val ONBOARDING_PAGE_TIMEOUT_MS = 5_000L

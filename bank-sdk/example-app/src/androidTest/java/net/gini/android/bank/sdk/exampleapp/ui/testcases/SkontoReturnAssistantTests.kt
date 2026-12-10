@@ -23,6 +23,7 @@ import java.math.BigDecimal
  * | Xray    | Case                              | Test |
  * |---------|-----------------------------------|------|
  * | PP-2807 | RA screen, active Skonto          | [test1_activeSkontoRowOnReturnAssistantScreen] |
+ * | PP-2785 | RA on → no standalone Skonto      | [test1_activeSkontoRowOnReturnAssistantScreen] |
  * | PP-2808 | RA screen, Skonto switched off    | [test2_disabledSkontoRowAfterSwitchingOff] |
  * | PP-2809 | Skonto screen opened from RA      | [test3_skontoScreenOpenedFromReturnAssistant] |
  * | PP-2814 | Config: Skonto off                | [test4_skontoOffHidesSkontoOnReturnAssistantScreen] |
@@ -30,6 +31,11 @@ import java.math.BigDecimal
  *
  * The date edge cases (PP-2810 – PP-2813) need a due date relative to today, which no committed
  * document can hold, so they run against the mock in [SkontoReturnAssistantMockBackendTests].
+ *
+ * **PP-2785, Android vs. Xray.** Xray says the standalone Skonto screen is never shown while the
+ * Return Assistant is on. On Android that holds only when the invoice also extracts line items:
+ * with Skonto alone, the flow still routes to the standalone Skonto screen. So it is asserted on
+ * this fixture, which extracts both — the RA screen opens and the Skonto screen does not.
  *
  * ## Fixture
  *
@@ -48,11 +54,23 @@ class SkontoReturnAssistantTests : SmokeJourneyTestBase() {
     private val device: UiDevice =
         UiDevice.getInstance(InstrumentationRegistry.getInstrumentation())
 
-    /** PP-2807: the Skonto row and the footer while the discount is active. */
+    /**
+     * PP-2807: the Skonto row and the footer while the discount is active.
+     *
+     * PP-2785: with the Return Assistant on, the standalone Skonto screen is not shown — the RA
+     * screen is. Checked without waiting: [openReturnAssistant] has already waited for the RA
+     * screen, so a Skonto screen would be up by now, and a waiting check would only spend its
+     * timeout on the expected answer.
+     */
     @Test
     fun test1_activeSkontoRowOnReturnAssistantScreen() {
         openReturnAssistant()
 
+        assertFalse(
+            "The standalone Skonto screen must not show while the Return Assistant is on (PP-2785). " +
+                skontoScreen.describeVisibleText(),
+            skontoScreen.isScreenDisplayedNow()
+        )
         assertTrue("The Skonto switch must be on", digitalInvoiceScreen.isSkontoRowToggleChecked())
 
         val rowAmount = digitalInvoiceScreen.skontoRowAmountText()
