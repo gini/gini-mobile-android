@@ -55,6 +55,8 @@ class SmokeJourneyTests : SmokeJourneyTestBase() {
     /**
      * TC-003 / PP-3417 — the same invoice as a picture: imported, processed from the review
      * screen, and analysed through to the extraction screen.
+     *
+     * Also PP-2967 (photo upload formats) — the PNG format.
      */
     @Test
     fun test2_uploadPictureShowsExtractions() {

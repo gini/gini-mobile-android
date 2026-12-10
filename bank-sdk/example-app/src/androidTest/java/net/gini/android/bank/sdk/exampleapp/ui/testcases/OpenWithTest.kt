@@ -108,16 +108,31 @@ class OpenWithTest {
         launchActivityForOpenWith<CaptureFlowHostActivity>(listOf("invoice.heic"), "image/heic")
     }
 
+    /**
+     * PP-2956 (entry path only) — two images sent via "open with" reach the extractions list.
+     * Page count and an extracted value are asserted only on the in-app upload path,
+     * [ImportPdfImageTests.test5_uploadMultiplePagesValidInvoiceShowsExtractions].
+     */
     @Test
     fun opening_images_with_SplashActivity_launches_Bank_SDK() {
         launchActivityForOpenWith<SplashActivity>(listOf("test_image.jpeg", "test_image_2.jpeg"), "image/jpeg")
     }
 
+    /**
+     * PP-2956 (entry path only) — two images sent via "open with" reach the extractions list.
+     * Page count and an extracted value are asserted only on the in-app upload path,
+     * [ImportPdfImageTests.test5_uploadMultiplePagesValidInvoiceShowsExtractions].
+     */
     @Test
     fun opening_images_with_MainActivity_launches_Bank_SDK() {
         launchActivityForOpenWith<MainActivity>(listOf("test_image.jpeg", "test_image_2.jpeg"), "image/jpeg")
     }
 
+    /**
+     * PP-2956 (entry path only) — two images sent via "open with" reach the extractions list.
+     * Page count and an extracted value are asserted only on the in-app upload path,
+     * [ImportPdfImageTests.test5_uploadMultiplePagesValidInvoiceShowsExtractions].
+     */
     @Test
     fun opening_images_with_CaptureFlowHostActivity_launches_Bank_SDK() {
         launchActivityForOpenWith<CaptureFlowHostActivity>(listOf("test_image.jpeg", "test_image_2.jpeg"), "image/jpeg")

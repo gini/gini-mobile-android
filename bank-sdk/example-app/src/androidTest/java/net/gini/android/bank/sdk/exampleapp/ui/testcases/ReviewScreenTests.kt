@@ -71,6 +71,7 @@ class ReviewScreenTests {
         imageUploader.copyImageToDownloads(getApplicationContext(), "test_image.jpeg")
     }
 
+    /** PP-2967 — photo upload formats: JPEG imported via Files → Photos reaches the Review screen. */
     @Test
     fun test1_reviewUploadedInvoice() {
         mainScreen.clickPhotoPaymentButton()
