@@ -18,6 +18,7 @@ import net.gini.android.bank.sdk.exampleapp.ui.resources.SimpleIdlingResource
 import org.hamcrest.Matcher
 import org.hamcrest.Matchers.allOf
 import org.hamcrest.Matchers.anyOf
+import org.hamcrest.Matchers.not
 
 class CaptureScreen {
     private val device = UiDevice.getInstance(InstrumentationRegistry.getInstrumentation())
@@ -135,6 +136,20 @@ class CaptureScreen {
         val idlingResource = SimpleIdlingResource(500)
         IdlingRegistry.getInstance().register(idlingResource)
         idlingResource.waitForIdle()
+    }
+
+    /** The camera screen is up: its trigger button is shown. */
+    fun assertCameraTriggerIsDisplayed(): CaptureScreen {
+        onView(withId(net.gini.android.capture.R.id.gc_button_camera_trigger)).check(matches(isDisplayed()))
+        return this
+    }
+
+    /** Neither the flash button nor its On/Off subtitle is shown on the camera screen. */
+    fun assertFlashButtonIsNotDisplayed(): CaptureScreen {
+        onView(withId(net.gini.android.capture.R.id.gc_button_flash)).check(matches(not(isDisplayed())))
+        onView(withId(net.gini.android.capture.R.id.gc_camera_flash_button_subtitle))
+            .check(matches(not(isDisplayed())))
+        return this
     }
 
     private companion object {
