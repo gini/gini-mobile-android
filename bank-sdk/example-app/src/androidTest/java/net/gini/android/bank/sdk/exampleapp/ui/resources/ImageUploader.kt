@@ -179,6 +179,31 @@ class ImageUploader {
     }
 
     /**
+     * Removes from the gallery every picture this app inserted whose display name contains
+     * [nameFragment] (matched literally, `_` and `%` included).
+     *
+     * [deleteOwnImagesExceptMimeType] keeps every picture of the kept type, so fixtures of one
+     * family (e.g. all `qr_*` PNGs) left by earlier tests stay in the picker. A test whose
+     * expected result does not prove which picture was analysed (No Results) must remove them,
+     * or [uploadImageFromPhotos] could tap a stale tile and pass on the wrong file.
+     *
+     * Restricted to rows owned by this package (`OWNER_PACKAGE_NAME`, Android 10+). A no-op below
+     * Android 10.
+     */
+    fun deleteOwnImagesNameContaining(context: Context, nameFragment: String) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return
+        val escaped = nameFragment.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+        runCatching {
+            context.contentResolver.delete(
+                MediaStore.Images.Media.EXTERNAL_CONTENT_URI,
+                "${MediaStore.MediaColumns.OWNER_PACKAGE_NAME} = ? AND " +
+                    "${MediaStore.MediaColumns.DISPLAY_NAME} LIKE ? ESCAPE '\\'",
+                arrayOf(context.packageName, "%$escaped%")
+            )
+        }
+    }
+
+    /**
      * Puts [count] copies of the [filename] asset into the device's photo gallery.
      *
      * Separate from [copyImageToDownloads] because that one **deletes** every existing copy
