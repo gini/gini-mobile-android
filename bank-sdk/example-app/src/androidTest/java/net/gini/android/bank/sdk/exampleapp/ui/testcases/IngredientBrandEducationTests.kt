@@ -1,15 +1,29 @@
 package net.gini.android.bank.sdk.exampleapp.ui.testcases
 
 import androidx.test.espresso.Espresso.pressBack
+import net.gini.android.bank.sdk.exampleapp.ui.resources.LightPortraitModeRule
 import net.gini.android.bank.sdk.exampleapp.uitestsupport.UiTestMockScenario
-import org.junit.Assert.assertFalse
 import org.junit.After
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
+import org.junit.Assert.fail
+import org.junit.Rule
 import org.junit.Test
 
 /**
  * The Gini ingredient brand while the invoice education is shown on the Analysis screen (epic
- * PP-2568, UI tests PP-3478).
+ * PP-2568, UI tests PP-3478), and the education itself (QR Education, PP-4163).
+ *
+ * Xray cases:
+ * - PP-1578 — education shown with the animated "analyzing" dots, no tips:
+ *   [test1_photo_brandOn_educationShowsBadgeWithoutIndicator],
+ *   [test2_photo_brandOff_educationShowsNoBadgeNoIndicator].
+ * - PP-3125 — portrait + light: the intro first, then "You can upload PDFs, images, or GIFs":
+ *   [test5_photo_portraitLight_introThenUploadMessage].
+ *
+ * Every test runs in light mode and portrait ([LightPortraitModeRule]): PP-3125 names that setup,
+ * and the dots check of PP-1578 compares screenshots, which is only meaningful on a fixed screen.
  *
  * The Gini loading indicator only *replaces* the old loading indicator and follows its rules:
  * while the education message is shown there is no loading indicator at all, and after the
@@ -30,6 +44,9 @@ import org.junit.Test
  */
 class IngredientBrandEducationTests : WarningBottomSheetTestBase() {
 
+    /** Wraps the activity rule, so the app starts in light mode and portrait. */
+    @get:Rule(order = Int.MIN_VALUE + 1)
+    val lightPortraitMode = LightPortraitModeRule()
 
     /**
      * Lets a running education finish before the activity rule closes the app.
@@ -46,7 +63,14 @@ class IngredientBrandEducationTests : WarningBottomSheetTestBase() {
         analysisScreen.waitForInvoiceEducationGone(EDUCATION_DURATION_MS + EDUCATION_MARGIN_MS)
     }
 
-    /** R6a, R22: during the education the badge is shown, but no indicator and no tip. */
+    /**
+     * R6a, R22: during the education the badge is shown, but no indicator and no tip.
+     *
+     * Xray PP-1578 (brand on): the education carries the "analyzing invoice" description and its
+     * dots animate. The dots are checked first, while the 3 s message runs; the badge,
+     * indicator and tip checks follow at the end of the education or just after it, where the
+     * same rules hold.
+     */
     @Test
     fun test1_photo_brandOn_educationShowsBadgeWithoutIndicator() {
         armEducation(BRAND_ON)
@@ -54,11 +78,20 @@ class IngredientBrandEducationTests : WarningBottomSheetTestBase() {
         takePhotoAndProcess()
 
         assertTrue("Invoice education did not appear", analysisScreen.waitForInvoiceEducation())
+        // First: the frames must all fall inside the 3 s message phase.
+        assertEducationLoadingAnimates()
         assertTrue("Powered by Gini badge is not shown", analysisScreen.isPoweredByGiniDisplayed())
         assertNoIndicatorAndNoTip()
     }
 
-    /** R23: without the brand the education screen has no badge and no indicator either. */
+    /**
+     * R23: without the brand the education screen has no badge and no indicator either.
+     *
+     * Xray PP-1578 (brand off): the education carries the "analyzing invoice" description and its
+     * dots animate. The dots are checked first, while the 3 s message runs; the badge,
+     * indicator and tip checks follow at the end of the education or just after it, where the
+     * same rules hold.
+     */
     @Test
     fun test2_photo_brandOff_educationShowsNoBadgeNoIndicator() {
         armEducation(BRAND_OFF)
@@ -66,6 +99,8 @@ class IngredientBrandEducationTests : WarningBottomSheetTestBase() {
         takePhotoAndProcess()
 
         assertTrue("Invoice education did not appear", analysisScreen.waitForInvoiceEducation())
+        // First: the frames must all fall inside the 3 s message phase.
+        assertEducationLoadingAnimates()
         assertFalse("No badge expected", analysisScreen.isPoweredByGiniDisplayed())
         assertNoIndicatorAndNoTip()
     }
@@ -132,6 +167,45 @@ class IngredientBrandEducationTests : WarningBottomSheetTestBase() {
         )
     }
 
+    /**
+     * Xray PP-3125: with the device in portrait and light mode, a photo shows the intro "In case
+     * you didn't know..." first and then "You can upload PDFs, images, or GIFs". The intro lasts
+     * only 1.5 s, so the order is polled every 50 ms from the moment "Process" is clicked.
+     */
+    @Test
+    fun test5_photo_portraitLight_introThenUploadMessage() {
+        assertTrue("Device is not in light mode", lightPortraitMode.isLightModeOn())
+        assertTrue("Device is not in portrait", lightPortraitMode.isPortrait())
+        armEducation(BRAND_ON)
+
+        takePhotoAndProcess()
+
+        assertTrue(
+            "Expected the education intro first and the upload message after it",
+            analysisScreen.waitForEducationSequence(
+                net.gini.android.capture.R.string.gc_qr_education_intro_message,
+                net.gini.android.capture.R.string.gc_invoice_education_message,
+                EDUCATION_SEQUENCE_TIMEOUT_MS
+            )
+        )
+    }
+
+    /**
+     * PP-1578: the "analyzing" line under the education message. Its text is cleared from
+     * semantics; TalkBack gets it through the column's content description, and the dots are
+     * checked on screenshots during the 3 s message.
+     */
+    private fun assertEducationLoadingAnimates() {
+        val description = analysisScreen.waitForInvoiceEducationMessageDescription()
+        assertNotNull("Invoice education message did not appear", description)
+        val loadingDescription = analysisScreen.invoiceEducationLoadingDescription
+        assertTrue(
+            "Education description \"$description\" lacks \"$loadingDescription\"",
+            description.orEmpty().contains(loadingDescription)
+        )
+        analysisScreen.invoiceEducationLoadingAnimationProblem()?.let { problem -> fail(problem) }
+    }
+
     private fun armEducation(ingredientBrandScreens: Set<String>) {
         armMockBackend(
             UiTestMockScenario.INVOICE,
@@ -158,6 +232,9 @@ class IngredientBrandEducationTests : WarningBottomSheetTestBase() {
         /** `AnimatedEducationMessageWithIntro`: 1.5 s intro + 3 s message. */
         const val EDUCATION_DURATION_MS = 4_500L
         const val EDUCATION_MARGIN_MS = 3_000L
+
+        /** From "Process" until the upload message: the Analysis screen opening + the 1.5 s intro. */
+        const val EDUCATION_SEQUENCE_TIMEOUT_MS = 15_000L
 
         /** `GetInvoiceEducationTypeUseCase` shows the education while its counter is 0 or 1. */
         const val EDUCATION_LIMIT = 2
