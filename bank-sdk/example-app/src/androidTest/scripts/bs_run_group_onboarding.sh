@@ -4,6 +4,8 @@ set -e
 # Onboarding — every test mapped to the Xray folder "/Banking Project/Onboarding Screens"
 # (PP-3410…PP-3414, ticket PP-3883), as ONE BrowserStack build. The full case → test table is
 # in specs/PP-3883-feature.md.
+# PP-4163 adds the QAlity onboarding cases PP-2664, PP-2980–PP-2983 and PP-2987 (all in
+# OnboardingScreenTests; table in specs/PP-4163-onboarding.md).
 #
 # Like bs_run_group_smoke.sh, this is a selection by Xray case, not a slice of the suite:
 # OnboardingScreenTests also runs in the ui group. No network is needed.
