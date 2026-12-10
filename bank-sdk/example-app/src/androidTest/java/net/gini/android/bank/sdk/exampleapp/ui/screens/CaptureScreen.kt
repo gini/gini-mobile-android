@@ -133,6 +133,18 @@ class CaptureScreen {
     }
 
     /**
+     * [clickFiles] for the Files app entry labelled [label]. The entry shows the system Files
+     * app's own label, which follows the app's language: "Dateien" in German.
+     */
+    fun clickFilesLabelled(label: String): CaptureScreen {
+        withIdlingResource()
+        onView(
+            allOf(withId(net.gini.android.capture.R.id.gc_app_label), withText(label))
+        ).perform(click())
+        return this
+    }
+
+    /**
      * [clickFiles] for a test that runs the app in German (`@AppLocale`). The entry is the system
      * Files app's own label, and the chooser loads it in the app's language: "Dateien" in German,
      * so the English-only [clickFiles] finds nothing (PP-4163, `SkontoScreenTests#test6`).
