@@ -2,17 +2,23 @@ package net.gini.android.bank.sdk.exampleapp.ui.testcases
 
 import android.Manifest
 import androidx.annotation.StringRes
+import androidx.test.espresso.Espresso.pressBackUnconditionally
 import androidx.test.ext.junit.rules.activityScenarioRule
 import androidx.test.rule.GrantPermissionRule
+import com.google.common.truth.Truth.assertWithMessage
 import java.util.Locale
 import net.gini.android.bank.sdk.exampleapp.ui.MainActivity
 import net.gini.android.bank.sdk.exampleapp.ui.resources.AppLocale
 import net.gini.android.bank.sdk.exampleapp.ui.resources.AppLocaleRule
 import net.gini.android.bank.sdk.exampleapp.ui.resources.HelpTexts
 import net.gini.android.bank.sdk.exampleapp.ui.screens.CaptureScreen
+import net.gini.android.bank.sdk.exampleapp.ui.screens.ConfigurationScreen
 import net.gini.android.bank.sdk.exampleapp.ui.screens.HelpScreen
 import net.gini.android.bank.sdk.exampleapp.ui.screens.MainScreen
 import net.gini.android.bank.sdk.exampleapp.ui.screens.OnboardingScreen
+import net.gini.android.capture.DocumentImportEnabledFileTypes
+import net.gini.android.capture.GiniCapture
+import net.gini.android.capture.di.CaptureSdkJavaInterop
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -21,6 +27,12 @@ import net.gini.android.capture.R as CaptureR
 /**
  * The Xray folder "/Banking Project/Help menu" (PP-3243…PP-3253, ticket PP-3885): the help menu
  * and its three sub-screens, each in English and in German, and the Back button of each screen.
+ *
+ * Feature "Help" (ticket PP-4163) adds:
+ * - PP-2936: the help option with the example app's default help configuration (`test12`).
+ * - PP-2937: every text of the photo tips screen, tip titles and descriptions (`test03`, `test05`).
+ * - PP-2938: every row of the supported formats screen for the example app's default
+ *   configuration (`test06`, `test08`).
  *
  * Each test sets the example app's per-app language itself ([AppLocaleRule]), with
  * `@AppLocale(AppLocaleRule.ENGLISH)` or `@AppLocale(AppLocaleRule.GERMAN)`. So the result does
@@ -47,6 +59,7 @@ class HelpScreenTests {
     private val onboardingScreen = OnboardingScreen()
     private val captureScreen = CaptureScreen()
     private val helpScreen = HelpScreen()
+    private val configurationScreen = ConfigurationScreen()
 
     // The language each test expects is written in the test, not read back from the rule. So a
     // German test whose @AppLocale is missing fails on the first title, instead of passing in the
@@ -71,7 +84,10 @@ class HelpScreenTests {
         assertTrue("Camera screen shown after Back", captureScreen.checkScanTextDisplayed())
     }
 
-    /** PP-3245: "Tips for best results from photos" in English. */
+    /**
+     * PP-3245: "Tips for best results from photos" in English.
+     * PP-2937: every text of the tips screen (tip titles and descriptions), in English.
+     */
     @Test
     @AppLocale(AppLocaleRule.ENGLISH)
     fun test03_photoTips_english() {
@@ -89,7 +105,10 @@ class HelpScreenTests {
         backToHelpMenu(english)
     }
 
-    /** PP-3247: "Tipps für beste Ergebnisse" in German. */
+    /**
+     * PP-3247: "Tipps für beste Ergebnisse" in German.
+     * PP-2937: every text of the tips screen (tip titles and descriptions), in German.
+     */
     @Test
     @AppLocale(AppLocaleRule.GERMAN)
     fun test05_photoTips_german() {
@@ -98,13 +117,17 @@ class HelpScreenTests {
         assertPhotoTipsContent(german)
     }
 
-    /** PP-3248: "Supported formats" in English. */
+    /**
+     * PP-3248: "Supported formats" in English.
+     * PP-2938: every row the screen lists for the example app's default configuration, in English.
+     */
     @Test
     @AppLocale(AppLocaleRule.ENGLISH)
     fun test06_supportedFormats_english() {
         openHelpMenu(english)
+        val eInvoiceEnabled = eInvoiceEnabled()
         openSupportedFormats(english)
-        assertSupportedFormatsContent(english)
+        assertSupportedFormatsContent(english, eInvoiceEnabled)
     }
 
     /** PP-3249: Back on the supported formats screen opens the help menu. */
@@ -116,13 +139,17 @@ class HelpScreenTests {
         backToHelpMenu(english)
     }
 
-    /** PP-3250: "Unterstützte Formate" in German. */
+    /**
+     * PP-3250: "Unterstützte Formate" in German.
+     * PP-2938: every row the screen lists for the example app's default configuration, in German.
+     */
     @Test
     @AppLocale(AppLocaleRule.GERMAN)
     fun test08_supportedFormats_german() {
         openHelpMenu(german)
+        val eInvoiceEnabled = eInvoiceEnabled()
         openSupportedFormats(german)
-        assertSupportedFormatsContent(german)
+        assertSupportedFormatsContent(german, eInvoiceEnabled)
     }
 
     /** PP-3251: "Import documents from other apps" in English. */
@@ -152,11 +179,47 @@ class HelpScreenTests {
         assertFileImportContent(german)
     }
 
+    /**
+     * PP-2936: with the example app's default help configuration (Configuration screen:
+     * "supported formats screen" on, "custom help items" off) the camera screen shows the help
+     * button, and it opens the help menu with exactly the three default options.
+     *
+     * Android has no Help on/off switch: the camera screen hides the help button only in
+     * "only QR code scanning" mode (CameraFragmentImpl.isHelpMenuVisible), which is off by
+     * default. The configuration screen is only read, never changed, and left with Back.
+     */
+    @Test
+    @AppLocale(AppLocaleRule.ENGLISH)
+    fun test12_defaultHelpConfiguration_showsHelpButtonAndThreeItems() {
+        mainScreen.clickSettingButton()
+        configurationScreen.assertSupportedFormatsScreenSwitchIsChecked()
+        configurationScreen.assertCustomHelpMenuItemsSwitchIsUnchecked()
+        // Back runs ConfigurationActivity.returnToMainActivity, which hands the unchanged
+        // configuration back. Unconditionally: the main screen is then checked with a wait.
+        pressBackUnconditionally()
+        assertTrue("Main screen shown after the configuration screen", mainScreen.waitUntilShown())
+
+        openCamera()
+        helpScreen.assertHelpButtonDisplayed(
+            HelpTexts.string(CaptureR.string.gc_menu_item_help_button_content_description, english)
+        )
+        openHelpFromCamera(english)
+        helpScreen.assertHelpItems(helpItemTitles(english))
+    }
+
     /** The common start: main screen → camera screen → help menu, confirmed by its title. */
     private fun openHelpMenu(locale: Locale) {
+        openCamera()
+        openHelpFromCamera(locale)
+    }
+
+    private fun openCamera() {
         mainScreen.clickPhotoPaymentButton()
         onboardingScreen.clickSkipButtonIfPresent()
         assertTrue("Camera screen shown", captureScreen.checkScanTextDisplayed())
+    }
+
+    private fun openHelpFromCamera(locale: Locale) {
         helpScreen.openFromCamera()
         HelpTexts.assertLanguagesDiffer()
         helpScreen.waitForTitle(HelpTexts.string(CaptureR.string.gc_title_help, locale))
@@ -196,26 +259,79 @@ class HelpScreenTests {
         helpScreen.assertHelpItems(helpItemTitles(locale))
     }
 
+    /**
+     * PP-2937: the tips in PhotoTipsAdapter's order, each a title then its description. Five tips,
+     * because multi-page is on in the example app's default configuration. No header: the help
+     * screen builds the adapter with `showHeader = false` (PhotoTipsHelpFragment), so
+     * "Useful tips" (gc_useful_tips) is GONE there; it is only shown on the No results screen.
+     * The exact list check fails if it ever appears.
+     */
     private fun assertPhotoTipsContent(locale: Locale) {
-        listOf(
+        assertWithMessage("Multi-page (the fifth tip) is on in the example app's default configuration")
+            .that(GiniCapture.getInstance().isMultiPageEnabled)
+            .isTrue()
+        val expected = listOf(
             CaptureR.string.gc_photo_tip_good_lighting_title,
+            CaptureR.string.gc_photo_tip_lighting,
             CaptureR.string.gc_photo_tip_flatten_the_page_title,
+            CaptureR.string.gc_photo_tip_flat,
             CaptureR.string.gc_photo_tip_align_title,
+            CaptureR.string.gc_photo_tip_align,
             CaptureR.string.gc_photo_tip_parallel_title,
-            CaptureR.string.gc_photo_tip_multiple_pages_title
-        ).forEach { helpScreen.assertListContains("gc_tips_recycleview", HelpTexts.string(it, locale)) }
+            CaptureR.string.gc_photo_tip_parallel,
+            CaptureR.string.gc_photo_tip_multiple_pages_title,
+            CaptureR.string.gc_photo_tip_multipage
+        ).map { HelpTexts.string(it, locale) }
+        expected.forEach { helpScreen.assertListContains("gc_tips_recycleview", it) }
+        helpScreen.assertListShowsExactly("gc_tips_recycleview", expected)
     }
 
-    private fun assertSupportedFormatsContent(locale: Locale) {
-        listOf(
-            CaptureR.string.gc_supported_format_section_header,
-            CaptureR.string.gc_supported_format_printed_invoices,
-            CaptureR.string.gc_supported_format_single_page_as_jpeg_png_gif,
-            CaptureR.string.gc_supported_format_pdf,
-            CaptureR.string.gc_supported_format_qr_code,
-            CaptureR.string.gc_unsupported_format_section_header
-        ).forEach { helpScreen.assertListContains("gc_formats_list", HelpTexts.string(it, locale)) }
+    /**
+     * PP-2938: the rows SupportedFormatsAdapter lists when the screen is opened from the help menu
+     * (`SupportedFormatsAdapter(false)`, not a QR code document), for the example app's default
+     * configuration: file import on with PDF and images, QR code scanning on.
+     *
+     * "Photos of monitors or screens" is in the supported section (the adapter adds it there,
+     * with the supported icon). The e-invoice row comes from the backend client configuration,
+     * not from the example app, so the expectation reads the same flag the adapter reads:
+     * [eInvoiceEnabledBefore] was read before the screen was opened, and the flag must still be
+     * the same afterwards. The camera fetches that configuration when it opens, so otherwise the
+     * response could change the flag between the adapter reading it and the test reading it.
+     */
+    private fun assertSupportedFormatsContent(locale: Locale, eInvoiceEnabledBefore: Boolean) {
+        val giniCapture = GiniCapture.getInstance()
+        assertWithMessage("File import is on in the example app's default configuration")
+            .that(giniCapture.isFileImportEnabled)
+            .isTrue()
+        assertWithMessage("Document import file types of the example app's default configuration")
+            .that(giniCapture.documentImportEnabledFileTypes)
+            .isEqualTo(DocumentImportEnabledFileTypes.PDF_AND_IMAGES)
+        assertWithMessage("QR code scanning is on in the example app's default configuration")
+            .that(giniCapture.isQRCodeScanningEnabled)
+            .isTrue()
+        val eInvoiceEnabled = eInvoiceEnabledBefore
+        val expected = buildList {
+            add(CaptureR.string.gc_supported_format_section_header)
+            add(CaptureR.string.gc_supported_format_printed_invoices)
+            add(CaptureR.string.gc_supported_format_single_page_as_jpeg_png_gif)
+            add(CaptureR.string.gc_supported_format_pdf)
+            add(CaptureR.string.gc_supported_format_qr_code)
+            add(CaptureR.string.gc_photos_of_monitors_or_screens)
+            if (eInvoiceEnabled) add(CaptureR.string.gc_supported_format_e_invoices)
+            add(CaptureR.string.gc_unsupported_format_section_header)
+            add(CaptureR.string.gc_unsupported_format_handwriting)
+        }.map { HelpTexts.string(it, locale) }
+        expected.forEach { helpScreen.assertListContains("gc_formats_list", it) }
+        helpScreen.assertListShowsExactly("gc_formats_list", expected)
+        assertWithMessage(
+            "The backend client configuration changed the e-invoice flag while Supported formats " +
+                "was opening; the expected list may not match the screen"
+        ).that(eInvoiceEnabled()).isEqualTo(eInvoiceEnabledBefore)
     }
+
+    /** The e-invoice flag of the backend client configuration, as `SupportedFormatsAdapter` reads it. */
+    private fun eInvoiceEnabled(): Boolean =
+        CaptureSdkJavaInterop.getEInvoiceFeatureEnabledUseCase().invoke()
 
     private fun assertFileImportContent(locale: Locale) {
         listOf(
