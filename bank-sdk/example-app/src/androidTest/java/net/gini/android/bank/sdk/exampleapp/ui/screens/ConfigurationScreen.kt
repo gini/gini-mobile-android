@@ -103,6 +103,27 @@ class ConfigurationScreen {
         return this
     }
 
+    /**
+     * Reads (never taps) the "QR code scanning" switch. `ConfigurationActivity` binds it to
+     * `ExampleAppBankConfiguration.isQrCodeEnabled`, which defaults to true.
+     */
+    fun assertQrCodeScanningSwitchIsChecked(): ConfigurationScreen {
+        onView(ViewMatchers.withId(R.id.switch_qrCodeScanning))
+            .perform(closeSoftKeyboard(), scrollTo())
+            .check(matches(ViewMatchers.isChecked()))
+        return this
+    }
+
+    /**
+     * Reads (never taps) the "QR code scanning only" switch. `ConfigurationActivity` binds it to
+     * `ExampleAppBankConfiguration.isOnlyQrCodeEnabled`, which defaults to false.
+     */
+    fun assertOnlyQrCodeScanningSwitchIsUnchecked(): ConfigurationScreen {
+        onView(ViewMatchers.withId(R.id.switch_onlyQRCodeScanning))
+            .perform(closeSoftKeyboard(), scrollTo())
+            .check(matches(ViewMatchers.isNotChecked()))
+        return this
+    }
 
     /** PP-2944: the "Flash default state" switch, scrolled into view, is off. */
     fun assertFlashOnByDefaultSwitchIsOff(): ConfigurationScreen {

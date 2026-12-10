@@ -2,6 +2,7 @@ package net.gini.android.bank.sdk.exampleapp.ui.resources
 
 import android.content.ContentValues
 import android.content.Context
+import android.os.Build
 import android.os.Environment
 import android.os.SystemClock
 import android.provider.MediaStore
@@ -111,6 +112,69 @@ class ImageUploader {
         ) ?: return
         context.contentResolver.openOutputStream(uri)?.use { output ->
             context.assets.open(filename).use { input -> input.copyTo(output) }
+        }
+    }
+
+    /**
+     * Puts the [filename] asset into the device's photo gallery recorded as [mimeType].
+     *
+     * Same behaviour as [copyImageToDownloads] — earlier copies are deleted first, and the new
+     * one gets a unique `<timestamp>_<filename>` display name — except that the caller states
+     * the mime type instead of having it guessed from the extension.
+     *
+     * The mime type matters because the SDK reads it back off the content Uri to decide whether
+     * the file can be imported and how to treat it. The extension-based guess maps every type it
+     * does not know to `image/png`, so a `.gif` copied with [copyImageToDownloads] would be
+     * recorded as a PNG and a GIF import test would pass without exercising GIF at all.
+     *
+     * Unlike [copyImageToDownloads], a failed insert throws instead of returning quietly: the
+     * picker selects the newest photo, so a silent failure would import whatever photo an
+     * earlier test left behind.
+     */
+    fun copyImageToGalleryWithMimeType(context: Context, filename: String, mimeType: String) {
+        runCatching {
+            context.contentResolver.delete(
+                MediaStore.Images.Media.EXTERNAL_CONTENT_URI,
+                "${MediaStore.Images.Media.DISPLAY_NAME} LIKE ?",
+                arrayOf("%$filename")
+            )
+        }
+        val contentValues = ContentValues().apply {
+            put(MediaStore.Images.Media.DISPLAY_NAME, "${System.currentTimeMillis()}_$filename")
+            put(MediaStore.Images.Media.MIME_TYPE, mimeType)
+            put(MediaStore.Images.Media.RELATIVE_PATH, Environment.DIRECTORY_PICTURES)
+        }
+        val uri = context.contentResolver.insert(
+            MediaStore.Images.Media.EXTERNAL_CONTENT_URI,
+            contentValues
+        ) ?: error("MediaStore refused to insert $filename as $mimeType")
+        val output = context.contentResolver.openOutputStream(uri)
+            ?: error("Could not open the MediaStore entry for $filename")
+        output.use { stream ->
+            context.assets.open(filename).use { input -> input.copyTo(stream) }
+        }
+    }
+
+    /**
+     * Removes from the gallery every picture this app inserted whose mime type is not
+     * [keepMimeType], so the photo picker has only the intended format left to offer.
+     *
+     * [uploadImageFromPhotos] taps the newest tile, and on the Mainline picker it finds tiles by
+     * a content description that may name the media type ("Photo taken on…"): a tile of another
+     * type could then be tapped instead, and a format test would pass on the wrong file.
+     *
+     * Restricted to rows owned by this package (`OWNER_PACKAGE_NAME`, Android 10+), so a local
+     * run never deletes the device owner's own photos. A no-op below Android 10.
+     */
+    fun deleteOwnImagesExceptMimeType(context: Context, keepMimeType: String) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return
+        runCatching {
+            context.contentResolver.delete(
+                MediaStore.Images.Media.EXTERNAL_CONTENT_URI,
+                "${MediaStore.MediaColumns.OWNER_PACKAGE_NAME} = ? AND " +
+                    "${MediaStore.MediaColumns.MIME_TYPE} != ?",
+                arrayOf(context.packageName, keepMimeType)
+            )
         }
     }
 

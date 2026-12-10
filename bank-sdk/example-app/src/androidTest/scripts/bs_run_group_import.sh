@@ -3,6 +3,9 @@ set -e
 #
 # Shard 4/6 — Import (pdf/image) / file-import errors / error screens / open-with.
 #
+# PP-4163 Xray keys covered here: PP-2956 (ImportPdfImageTests#test5; OpenWithTest multi-image = entry path only),
+# PP-2967 (ImportPdfImageTests#test4 HEIC, #test6 GIF). PP-2958 is NoResultsTests#test1 (extraction shard).
+#
 # Note: ErrorScreenTests#test2_verifyNetworkErrorScreen auto-skips on BrowserStack
 # (the device network can't be disabled there); it still runs on local devices.
 #
