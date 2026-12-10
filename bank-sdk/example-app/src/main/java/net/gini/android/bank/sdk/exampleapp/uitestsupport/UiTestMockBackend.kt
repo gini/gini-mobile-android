@@ -91,6 +91,14 @@ object UiTestMockBackend {
     @Volatile
     var analysisFailure: UiTestMockAnalysisFailure = UiTestMockAnalysisFailure.GENERIC
 
+    /**
+     * The `instantPayment` extraction the invoice scenarios return. [UiTestMockInstantPayment.ABSENT]
+     * leaves it out, which is what every test saw before it existed. The fraud, NO_RESULTS and
+     * ANALYSIS_ERROR scenarios ignore it.
+     */
+    @Volatile
+    var instantPayment: UiTestMockInstantPayment = UiTestMockInstantPayment.ABSENT
+
     val isArmed: Boolean
         get() = scenario != null
 
@@ -100,13 +108,15 @@ object UiTestMockBackend {
         clientConfiguration: UiTestMockClientConfiguration = UiTestMockClientConfiguration(),
         analysisDelayMillis: Long = 0,
         configurationFails: Boolean = false,
-        analysisFailure: UiTestMockAnalysisFailure = UiTestMockAnalysisFailure.GENERIC
+        analysisFailure: UiTestMockAnalysisFailure = UiTestMockAnalysisFailure.GENERIC,
+        instantPayment: UiTestMockInstantPayment = UiTestMockInstantPayment.ABSENT
     ) {
         this.scenario = scenario
         this.clientConfiguration = clientConfiguration
         this.analysisDelayMillis = analysisDelayMillis
         this.configurationFails = configurationFails
         this.analysisFailure = analysisFailure
+        this.instantPayment = instantPayment
         lastFeedbackExtractionValues = null
         lastFeedbackCompoundExtractions = null
     }
@@ -121,6 +131,7 @@ object UiTestMockBackend {
         analysisDelayMillis = 0
         configurationFails = false
         analysisFailure = UiTestMockAnalysisFailure.GENERIC
+        instantPayment = UiTestMockInstantPayment.ABSENT
         lastFeedbackExtractionValues = null
         lastFeedbackCompoundExtractions = null
     }
@@ -135,7 +146,8 @@ object UiTestMockBackend {
             clientConfiguration = clientConfiguration,
             analysisDelayMillis = analysisDelayMillis,
             configurationFails = configurationFails,
-            analysisFailure = analysisFailure
+            analysisFailure = analysisFailure,
+            instantPayment = instantPayment
         )
 }
 
@@ -240,6 +252,25 @@ enum class UiTestMockScenario {
 
     /** Cash payment, due today: the SDK's `PayByCashToday`. */
     SKONTO_RETURN_ASSISTANT_CASH_TODAY,
+
+    /**
+     * An invoice with the two `lineItems` of the `SKONTO_RETURN_ASSISTANT_*` scenarios and no
+     * Skonto, so the SDK opens the Return Assistant without a Skonto row.
+     */
+    RETURN_ASSISTANT,
+
+    /**
+     * An invoice with a claimable `skontoDiscounts` (due in [UiTestMockSkontoData.REMAINING_DAYS]
+     * days) and no line items, so the SDK opens the standalone Skonto screen.
+     */
+    SKONTO,
+
+    /**
+     * [RETURN_ASSISTANT] plus the claimable discount of [SKONTO]: the Return Assistant with a
+     * Skonto row that is switched on. Unlike the other Skonto scenarios its discount also carries
+     * the real API's `*Calculated` values, so "proceed" can send the Skonto transfer summary.
+     */
+    SKONTO_RETURN_ASSISTANT,
 }
 
 /**
@@ -293,6 +324,10 @@ enum class UiTestMockAnalysisFailure(val statusCode: Int?) {
  * ignores the `fraudSignals` compound extraction. `alreadyPaidHintEnabled`,
  * `paymentDueHintEnabled` and `paymentScheduleHintEnabled` are the server-side gates of the other
  * Analysis screen hints. All four default to off, so existing tests see no change.
+ *
+ * `instantPaymentEnabled` is the backend's Instant Payment flag. On the client it only sets the
+ * analytics user property; whether an `instantPayment` extraction arrives is the backend's choice,
+ * which the mock models with [UiTestMockBackend.instantPayment]. Defaults to off, as before.
  */
 data class UiTestMockClientConfiguration(
     val creditNoteHintEnabled: Boolean = true,
@@ -304,4 +339,17 @@ data class UiTestMockClientConfiguration(
     val alreadyPaidHintEnabled: Boolean = false,
     val paymentDueHintEnabled: Boolean = false,
     val paymentScheduleHintEnabled: Boolean = false,
+    val instantPaymentEnabled: Boolean = false,
 )
+
+/**
+ * The `instantPayment` extraction the mocked backend returns (PP-3891). [extractionValue] is the
+ * value the real backend sends for a remittance slip whose "Echtzeitüberweisung" box is ticked
+ * (`"true"`) or empty (`"false"`); [ABSENT] leaves the key out, like a document without the box or
+ * a backend whose Instant Payment flag is off.
+ */
+enum class UiTestMockInstantPayment(val extractionValue: String?) {
+    TRUE("true"),
+    FALSE("false"),
+    ABSENT(null),
+}
