@@ -132,6 +132,22 @@ class CaptureScreen {
         return this
     }
 
+    /**
+     * [clickFiles] for a test that runs the app in German (`@AppLocale`). The entry is the system
+     * Files app's own label, and the chooser loads it in the app's language: "Dateien" in German,
+     * so the English-only [clickFiles] finds nothing (PP-4163, `SkontoScreenTests#test6`).
+     */
+    fun clickFilesInEnglishOrGerman(): CaptureScreen {
+        withIdlingResource()
+        onView(
+            allOf(
+                withId(net.gini.android.capture.R.id.gc_app_label),
+                anyOf(withText(FILES_APP_LABEL_EN), withText(FILES_APP_LABEL_DE))
+            )
+        ).perform(click())
+        return this
+    }
+
     fun withIdlingResource() {
         val idlingResource = SimpleIdlingResource(500)
         IdlingRegistry.getInstance().register(idlingResource)
@@ -155,5 +171,9 @@ class CaptureScreen {
     private companion object {
         /** The same wait the "Scan" text check used on its own before. */
         const val CAMERA_SCREEN_TIMEOUT_MS = 5_000L
+
+        /** The system Files app's label, as the file chooser shows it in each app language. */
+        const val FILES_APP_LABEL_EN = "Files"
+        const val FILES_APP_LABEL_DE = "Dateien"
     }
 }
