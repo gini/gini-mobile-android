@@ -112,7 +112,73 @@ class HelpScreen {
         return this
     }
 
+    /**
+     * Checks that the camera screen's help button is displayed and carries [contentDescription]
+     * (the menu item's content description, already resolved for the language under test).
+     */
+    fun assertHelpButtonDisplayed(contentDescription: String): HelpScreen {
+        onView(
+            allOf(
+                withId(net.gini.android.capture.R.id.gc_action_show_onboarding),
+                withContentDescription(contentDescription)
+            )
+        ).check(matches(isDisplayed()))
+        return this
+    }
+
+    /**
+     * Checks that the list [listId] (a view id name, e.g. "gc_formats_list") shows exactly the
+     * texts [expectedTexts], in this order, from top to bottom, and nothing else.
+     *
+     * The list is a RecyclerView, so only the rows on screen exist. It is scrolled from the top to
+     * the end page by page, and the texts of each page are collected in screen order. The scroll
+     * ends when a page adds no new text, not on `UiScrollable`'s own end signal, which already
+     * reports the end while the last row is only partly on screen. The swipes are slow, so the
+     * list does not fling past rows between two pages. A view that
+     * is GONE (e.g. the photo tips header on the help screen) is not in the tree and so not
+     * collected. The texts of these lists are unique, which is what lets the pages be joined
+     * without duplicates.
+     */
+    fun assertListShowsExactly(listId: String, expectedTexts: List<String>): HelpScreen {
+        val scrollable = UiScrollable(UiSelector().resourceId(AppResources.resId(listId))).setAsVerticalList()
+        var swipes = 0
+        var page = visibleListTexts(listId)
+        do {
+            val before = page
+            scrollable.scrollBackward(SLOW_SWIPE_STEPS)
+            page = visibleListTexts(listId)
+            swipes++
+        } while (page != before && swipes < MAX_LIST_SWIPES)
+        val shown = LinkedHashSet<String>()
+        swipes = 0
+        do {
+            val countBefore = shown.size
+            shown += visibleListTexts(listId)
+            scrollable.scrollForward(SLOW_SWIPE_STEPS)
+            swipes++
+        } while (shown.size > countBefore && swipes < MAX_LIST_SWIPES)
+        shown += visibleListTexts(listId)
+        assertWithMessage("Texts shown in $listId, top to bottom")
+            .that(shown.toList())
+            .containsExactlyElementsIn(expectedTexts)
+            .inOrder()
+        return this
+    }
+
+    /** The non-empty TextView texts of the list [listId] that are on screen now, top to bottom. */
+    private fun visibleListTexts(listId: String): List<String> {
+        val list = device.findObject(By.res(AppResources.resId(listId)))
+            ?: throw AssertionError("List $listId not shown")
+        return list.findObjects(By.clazz("android.widget.TextView"))
+            .sortedWith(compareBy({ it.visibleBounds.top }, { it.visibleBounds.left }))
+            .mapNotNull { it.text?.takeIf { text -> text.isNotEmpty() } }
+    }
+
     private companion object {
         const val HELP_SCREEN_TIMEOUT_MS = 5_000L
+        const val MAX_LIST_SWIPES = 20
+
+        /** About half a second per swipe (5 ms a step): slow enough that the list does not fling. */
+        const val SLOW_SWIPE_STEPS = 100
     }
 }

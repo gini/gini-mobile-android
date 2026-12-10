@@ -6,7 +6,11 @@ import androidx.test.espresso.action.ViewActions.scrollTo
 import androidx.test.espresso.matcher.ViewMatchers.isDescendantOfA
 import androidx.test.espresso.matcher.ViewMatchers.withId
 import androidx.test.espresso.matcher.ViewMatchers.withResourceName
+import androidx.test.platform.app.InstrumentationRegistry
+import androidx.test.uiautomator.UiDevice
+import androidx.test.uiautomator.UiSelector
 import net.gini.android.bank.sdk.exampleapp.R
+import net.gini.android.bank.sdk.exampleapp.ui.resources.AppResources
 import org.hamcrest.CoreMatchers.allOf
 
 class MainScreen {
@@ -46,8 +50,20 @@ class MainScreen {
         ).perform(click())
     }
 
+    /**
+     * Whether the main screen is shown, checked by its photo-payment button. Waits with
+     * UiAutomator, so it also covers the return from another activity (e.g. the configuration
+     * screen), which Espresso does not wait for.
+     */
+    fun waitUntilShown(): Boolean =
+        UiDevice.getInstance(InstrumentationRegistry.getInstrumentation())
+            .findObject(UiSelector().resourceId(AppResources.resId("button_startScanner")))
+            .waitForExists(MAIN_SCREEN_TIMEOUT_MS)
+
     private companion object {
         /** Material's id of the end icon of a `TextInputLayout`. */
         const val TEXT_INPUT_END_ICON = "text_input_end_icon"
+
+        const val MAIN_SCREEN_TIMEOUT_MS = 5_000L
     }
 }

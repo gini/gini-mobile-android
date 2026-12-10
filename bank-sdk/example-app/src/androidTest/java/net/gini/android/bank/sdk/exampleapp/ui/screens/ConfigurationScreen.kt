@@ -146,4 +146,29 @@ class ConfigurationScreen {
             .perform(closeSoftKeyboard(), scrollTo(), click())
         return this
     }
+
+    /**
+     * The "Help" block (layout_help_toggles) sits in the middle of the screen, so its switches
+     * need a scroll before they can be read. These methods only read the switches; they never tap
+     * them, so the configuration is left as it is.
+     */
+    fun scrollToHelpToggles(): ConfigurationScreen {
+        onView(ViewMatchers.withId(R.id.switch_supportedFormatsScreen))
+            .perform(closeSoftKeyboard(), scrollTo())
+        return this
+    }
+
+    fun assertSupportedFormatsScreenSwitchIsChecked(): ConfigurationScreen {
+        scrollToHelpToggles()
+        onView(ViewMatchers.withId(R.id.switch_supportedFormatsScreen))
+            .check(matches(ViewMatchers.isChecked()))
+        return this
+    }
+
+    fun assertCustomHelpMenuItemsSwitchIsUnchecked(): ConfigurationScreen {
+        onView(ViewMatchers.withId(R.id.switch_customHelpMenuItems))
+            .perform(closeSoftKeyboard(), scrollTo())
+            .check(matches(ViewMatchers.isNotChecked()))
+        return this
+    }
 }
