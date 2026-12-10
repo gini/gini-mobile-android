@@ -89,6 +89,10 @@ run_group "extraction" \
 run_group "import" \
   ImportPdfImageTests FileImportErrorDialogTests ErrorScreenTests OpenWithTest
 
+# QR codes uploaded or opened with the app as a file (PP-3509), real backend.
+run_group "qr" \
+  QrUploadTests QrOpenWithTests
+
 run_group "duedate" \
   DueDateHintBottomSheetTests SchedulePaymentBottomSheetTests
 
