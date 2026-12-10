@@ -1,10 +1,13 @@
 package net.gini.android.bank.sdk.exampleapp.ui.screens
 
+import android.view.ViewGroup
 import android.widget.EditText
 import androidx.test.espresso.Espresso.onView
 import androidx.test.espresso.NoMatchingViewException
+import androidx.test.espresso.PerformException
 import androidx.test.espresso.action.ViewActions.click
 import androidx.test.espresso.action.ViewActions.replaceText
+import androidx.test.espresso.matcher.ViewMatchers.isDisplayed
 import androidx.test.espresso.matcher.ViewMatchers.withHint
 import androidx.test.espresso.matcher.ViewMatchers.withId
 import androidx.test.platform.app.InstrumentationRegistry
@@ -144,6 +147,110 @@ class ExtractionScreen {
         }
         return value
     }
+
+    /**
+     * One extraction row as `ExtractionsActivity` renders it.
+     *
+     * [isEditable] is the row's `EditText.isEnabled`: `ExtractionsAdapter.onBindViewHolder` sets
+     * `isEnabled = name in editableSpecificExtractions` and nothing else, so an enabled field is
+     * exactly what the example app means by "editable".
+     */
+    data class ExtractionRow(val value: String, val isEditable: Boolean)
+
+    /**
+     * Every extraction row in the list, keyed by its label — the raw extraction key, which
+     * `ExtractionsAdapter` sets as the TextInputLayout hint.
+     *
+     * The rows live in a RecyclerView, so this scrolls from the top to the end and records the
+     * rows bound at each step. A key missing from the result is not in the list at all — not
+     * merely off-screen. One pass reads everything, so a test can report all missing keys at once.
+     */
+    fun readAllExtractionRows(): Map<String, ExtractionRow> {
+        waitForExtractionScreen()
+        val rows = linkedMapOf<String, ExtractionRow>()
+        val list = UiScrollable(
+            UiSelector().resourceId(AppResources.resId("recyclerview_extractions"))
+        ).setAsVerticalList()
+
+        runCatching { list.scrollToBeginning(MAX_LIST_SWIPES) }
+
+        var swipes = 0
+        do {
+            collectBoundRows(rows)
+        } while (swipes++ < MAX_LIST_SWIPES && runCatching { list.scrollForward() }.getOrDefault(false))
+
+        collectBoundRows(rows)
+        return rows
+    }
+
+    /**
+     * Replaces the text of the row labelled [extractionName] with [value], scrolling the list
+     * until the row is on screen.
+     *
+     * Uses `replaceText` (a plain `setText`), which fires the adapter's TextWatcher, so the new
+     * value reaches `ExtractionsActivity.valueChanged` and therefore the map the transfer summary
+     * is built from. Unlike [editTransferSummaryFields] it does not assume the row is visible
+     * without scrolling, which matters after [readAllExtractionRows] left the list at its end.
+     *
+     * @throws AssertionError when no row with that label exists anywhere in the list.
+     */
+    fun replaceExtractionFieldValue(extractionName: String, value: String) {
+        waitForExtractionScreen()
+        val list = UiScrollable(
+            UiSelector().resourceId(AppResources.resId("recyclerview_extractions"))
+        ).setAsVerticalList()
+
+        runCatching { list.scrollToBeginning(MAX_LIST_SWIPES) }
+
+        var swipes = 0
+        do {
+            if (tryReplaceVisibleFieldValue(extractionName, value)) return
+        } while (swipes++ < MAX_LIST_SWIPES && runCatching { list.scrollForward() }.getOrDefault(false))
+
+        if (!tryReplaceVisibleFieldValue(extractionName, value)) {
+            throw AssertionError(
+                "No '$extractionName' row on the extraction screen, so its value could not be edited."
+            )
+        }
+    }
+
+    /**
+     * Waits until the extraction screen has closed — `ExtractionsActivity` calls `finish()` right
+     * after sending the transfer summary. True once the transfer-summary action is gone.
+     */
+    fun waitForExtractionScreenToClose(): Boolean {
+        val device = UiDevice.getInstance(InstrumentationRegistry.getInstrumentation())
+        return device.findObject(
+            UiSelector().resourceId(AppResources.resId("transfer_summary"))
+        ).waitUntilGone(EXTRACTION_TIMEOUT)
+    }
+
+    /** Records every extraction row currently attached to the RecyclerView. */
+    private fun collectBoundRows(into: MutableMap<String, ExtractionRow>) {
+        onView(withId(R.id.recyclerview_extractions)).check { view, noViewFoundException ->
+            if (noViewFoundException != null) throw noViewFoundException
+            val list = view as ViewGroup
+            for (index in 0 until list.childCount) {
+                // The last item is the TransactionDocsView, which has no text_value field.
+                val field = list.getChildAt(index).findViewById<EditText>(R.id.text_value) ?: continue
+                val name = field.hint?.toString().orEmpty()
+                if (name.isNotEmpty()) {
+                    into[name] = ExtractionRow(field.text.toString(), field.isEnabled)
+                }
+            }
+        }
+    }
+
+    private fun tryReplaceVisibleFieldValue(extractionName: String, value: String): Boolean =
+        try {
+            onView(allOf(withId(R.id.text_value), withHint(extractionName), isDisplayed()))
+                .perform(replaceText(value))
+            true
+        } catch (_: NoMatchingViewException) {
+            false
+        } catch (_: PerformException) {
+            false
+        }
 
     companion object {
         private const val EXTRACTION_TIMEOUT = 30_000L
