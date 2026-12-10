@@ -1,6 +1,8 @@
 package net.gini.android.bank.sdk.exampleapp.ui.screens
 
 import android.os.SystemClock
+import android.view.ViewGroup
+import android.widget.ImageView
 import android.widget.TextView
 import androidx.test.espresso.Espresso.onView
 import androidx.test.espresso.action.ViewActions.click
@@ -17,6 +19,7 @@ import androidx.test.uiautomator.Until
 import net.gini.android.bank.sdk.exampleapp.ui.resources.AmountText
 import net.gini.android.bank.sdk.exampleapp.ui.resources.AppResources
 import org.hamcrest.Matchers.allOf
+import java.util.regex.Pattern
 
 
 class DigitalInvoiceScreen {
@@ -394,6 +397,195 @@ class DigitalInvoiceScreen {
             }
     }
 
+    /**
+     * What the digital invoice onboarding shows in its illustration slot
+     * (`digital_invoice_image_container`, an `InjectedViewContainer`), or `null` when the slot
+     * is not on screen.
+     *
+     * The container itself is an empty `ConstraintLayout`; the illustration is the view the
+     * `OnboardingIllustrationAdapter` injects into it on `onStart` — an `ImageView` by default,
+     * a custom view when the example app's custom illustration is on. So "the image is shown"
+     * is read as: the container is shown, has a size, and holds at least one child that has a
+     * size too. Read through Espresso, which sees views the accessibility tree may leave out.
+     */
+    fun readOnboardingImageSlot(): OnboardingImageSlot? {
+        var slot: OnboardingImageSlot? = null
+        onView(withId(net.gini.android.bank.sdk.R.id.digital_invoice_image_container))
+            .check { view, _ ->
+                val container = view as? ViewGroup ?: return@check
+                val child = if (container.childCount > 0) container.getChildAt(0) else null
+                slot = OnboardingImageSlot(
+                    isShown = container.isShown,
+                    width = container.width,
+                    height = container.height,
+                    childCount = container.childCount,
+                    firstChildClass = child?.javaClass?.simpleName,
+                    firstChildWidth = child?.width ?: 0,
+                    firstChildHeight = child?.height ?: 0,
+                    // The default adapter adds a MATCH_PARENT ImageView, which has a size even
+                    // with no drawable — so an ImageView must also hold one. Any other view (a
+                    // custom illustration adapter) counts as content.
+                    firstChildHasContent = child?.let { (it as? ImageView)?.drawable != null || it !is ImageView } ?: false
+                )
+            }
+        return slot
+    }
+
+    /** Snapshot of the onboarding illustration slot; see [readOnboardingImageSlot]. */
+    data class OnboardingImageSlot(
+        val isShown: Boolean,
+        val width: Int,
+        val height: Int,
+        val childCount: Int,
+        val firstChildClass: String?,
+        val firstChildWidth: Int,
+        val firstChildHeight: Int,
+        val firstChildHasContent: Boolean
+    )
+
+    /** One row of the digital invoice list: its label as rendered and its price, if readable. */
+    data class PricedRow(val label: String, val price: java.math.BigDecimal?)
+
+    /**
+     * Every line item and add-on of the digital invoice list.
+     *
+     * [lineItems] are the rows carrying `gbs_description` (label "Nx name"), [addons] the rows
+     * carrying `gbs_addon_name` (label "Other charges", …). [describe] prints both, for
+     * failure messages.
+     */
+    data class ListContent(val lineItems: List<PricedRow>, val addons: List<PricedRow>) {
+        fun describe(): String =
+            "line items ${lineItems.joinToString(prefix = "[", postfix = "]") { "'${it.label}'=${it.price}" }}, " +
+                "add-ons ${addons.joinToString(prefix = "[", postfix = "]") { "'${it.label}'=${it.price}" }}"
+    }
+
+    /**
+     * Reads every line-item and add-on row of the list, scrolling through it.
+     *
+     * A `RecyclerView` only has the rows on screen in the hierarchy, and three line items plus
+     * an add-on need not all fit on a phone, so the list is scrolled to the top and then down
+     * step by step until it cannot scroll further, collecting rows on the way. Rows are keyed
+     * by their label, so a row seen on two pages counts once — two rows with the very same
+     * label would collapse into one. A price stays `null` only if its row was never seen with
+     * the price on screen.
+     */
+    fun readListContent(): ListContent {
+        device.wait(Until.hasObject(By.res(AppResources.resId(LINE_ITEM_MARKER))), LIST_TIMEOUT)
+        val lineItems = LinkedHashMap<String, java.math.BigDecimal?>()
+        val addons = LinkedHashMap<String, java.math.BigDecimal?>()
+        val list = device.findObject(By.res(AppResources.resId(LINE_ITEMS)))
+        if (list != null) {
+            var upScrolls = 0
+            while (upScrolls < MAX_LIST_SCROLLS && list.scroll(Direction.UP, 1f)) upScrolls++
+        }
+        collectVisibleRows(lineItems, addons)
+        if (list != null) {
+            var downScrolls = 0
+            while (downScrolls < MAX_LIST_SCROLLS && list.scroll(Direction.DOWN, LIST_SCROLL_STEP)) {
+                downScrolls++
+                collectVisibleRows(lineItems, addons)
+            }
+            // scroll() returns false once the end is reached, after the last step was made.
+            collectVisibleRows(lineItems, addons)
+        }
+        return ListContent(
+            lineItems.map { (label, price) -> PricedRow(label, price) },
+            addons.map { (label, price) -> PricedRow(label, price) }
+        )
+    }
+
+    private fun collectVisibleRows(
+        lineItems: MutableMap<String, java.math.BigDecimal?>,
+        addons: MutableMap<String, java.math.BigDecimal?>
+    ) {
+        device.findObjects(By.res(AppResources.resId(ROW_ROOT))).forEach { row ->
+            // The Skonto row shares the root id but has no description; skip it.
+            val label = row.childText(LINE_ITEM_MARKER) ?: return@forEach
+            if (lineItems[label] == null) {
+                lineItems[label] = row.amountOrNull(LINE_ITEM_PRICE_INTEGRAL, LINE_ITEM_PRICE_FRACTIONAL)
+            }
+        }
+        // The add-on row's root has no id, so each add-on is found by its name and read
+        // through the name's parent.
+        device.findObjects(By.res(AppResources.resId(ADDON_NAME))).forEach { name ->
+            val label = name.text ?: return@forEach
+            if (addons[label] == null) {
+                addons[label] = name.parent?.amountOrNull(ADDON_PRICE_INTEGRAL, ADDON_PRICE_FRACTIONAL)
+            }
+        }
+    }
+
+    /**
+     * A price split across two views, as the SDK renders it: the integral part with the
+     * currency symbol and sign ("€19", "-€9", "€1,234") and the fractional part with its
+     * decimal separator (".00", ",48"). Joined they read like "€19.00", which [AmountText.parse]
+     * reads; the sign is applied here because [AmountText.parse] drops it.
+     */
+    private fun UiObject2.amountOrNull(integralId: String, fractionalId: String): java.math.BigDecimal? {
+        val integral = childText(integralId) ?: return null
+        val fractional = childText(fractionalId) ?: return null
+        return signedAmount(integral, fractional)
+    }
+
+    private fun signedAmount(integral: String, fractional: String): java.math.BigDecimal {
+        val value = AmountText.parse(integral + fractional)
+        return if (integral.trim().startsWith("-")) value.negate() else value
+    }
+
+    /** The first line-item row's description as rendered ("Nx name"), for failure messages. */
+    fun readFirstLineItemLabel(): String? = lineItemRow()?.childText(LINE_ITEM_MARKER)
+
+    /**
+     * The first line-item row's gross price (quantity × unit price) at full precision.
+     *
+     * This is the row [clickArticleSwitch] toggles: both pick the first line-item row from the
+     * top while no Skonto row is in the list.
+     */
+    fun readFirstLineItemGrossPrice(): java.math.BigDecimal {
+        val row = lineItemRow() ?: error("No line-item row on the digital invoice screen.")
+        return row.amountOrNull(LINE_ITEM_PRICE_INTEGRAL, LINE_ITEM_PRICE_FRACTIONAL)
+            ?: error(
+                "The first line-item row '${row.childText(LINE_ITEM_MARKER)}' shows no gross price " +
+                    "($LINE_ITEM_PRICE_INTEGRAL / $LINE_ITEM_PRICE_FRACTIONAL)."
+            )
+    }
+
+    /**
+     * The footer total as rendered, integral and fractional part joined, e.g. "€31.48".
+     *
+     * Read through Espresso: both views are `importantForAccessibility="no"`. The joined text
+     * is also what the fragment sets as `total_price_group`'s content description.
+     */
+    fun readTotalText(): String {
+        var integral: String? = null
+        var fractional: String? = null
+        onView(withId(net.gini.android.bank.sdk.R.id.gross_price_total_integral_part))
+            .check { view, _ -> integral = (view as? TextView)?.text?.toString() }
+        onView(withId(net.gini.android.bank.sdk.R.id.gross_price_total_fractional_part))
+            .check { view, _ -> fractional = (view as? TextView)?.text?.toString() }
+        return (integral ?: error("No digital-invoice total (integral part) on screen.")) +
+            (fractional ?: error("No digital-invoice total (fractional part) on screen."))
+    }
+
+    /** The footer total at full precision, unlike [readTotalIntegralPart]. */
+    fun readTotal(): java.math.BigDecimal = AmountText.parse(readTotalText())
+
+    /**
+     * Waits for the footer total to stop reading [previousText] and returns the total then.
+     *
+     * Waits on `total_price_group`'s content description, which the fragment updates together
+     * with the two total views. If the wait times out the current total is returned anyway, so
+     * the caller's assertion reports the value rather than this method throwing.
+     */
+    fun waitForTotalTextToChangeFrom(previousText: String): java.math.BigDecimal {
+        val notPrevious = Pattern.compile("^(?!${Pattern.quote(previousText)}\$).+\$", Pattern.DOTALL)
+        device.wait(
+            Until.hasObject(By.res(AppResources.resId(TOTAL_PRICE_GROUP)).desc(notPrevious)),
+            SKONTO_ROW_TIMEOUT
+        )
+        return readTotal()
+    }
+
     companion object {
         // The digital-invoice onboarding screen only appears after the Gini API returns the
         // extraction, which can be slow on remote/BrowserStack devices. Wait generously.
@@ -420,5 +612,22 @@ class DigitalInvoiceScreen {
 
         private const val SKONTO_ROW_TIMEOUT = 5_000L
         private const val SWITCH_POLL_INTERVAL = 150L
+
+        // Line-item row prices (gbs_item_digital_invoice_line_item.xml).
+        private const val LINE_ITEM_PRICE_INTEGRAL = "gbs_gross_price_integral_part"
+        private const val LINE_ITEM_PRICE_FRACTIONAL = "gbs_gross_price_fractional_part"
+
+        // Add-on rows (gbs_item_digital_invoice_addon.xml).
+        private const val ADDON_NAME = "gbs_addon_name"
+        private const val ADDON_PRICE_INTEGRAL = "gbs_addon_price_total_integral_part"
+        private const val ADDON_PRICE_FRACTIONAL = "gbs_addon_price_total_fractional_part"
+
+        /** Footer group whose content description is the joined total. */
+        private const val TOTAL_PRICE_GROUP = "total_price_group"
+
+        /** The list renders from the network extraction result, so allow for a slow device. */
+        private const val LIST_TIMEOUT = 15_000L
+        private const val LIST_SCROLL_STEP = 0.5f
+        private const val MAX_LIST_SCROLLS = 10
     }
 }
