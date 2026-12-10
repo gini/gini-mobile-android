@@ -131,6 +131,18 @@ class CaptureScreen {
         return this
     }
 
+    /**
+     * [clickFiles] for the Files app entry labelled [label]. The entry shows the system Files
+     * app's own label, which follows the app's language: "Dateien" in German.
+     */
+    fun clickFilesLabelled(label: String): CaptureScreen {
+        withIdlingResource()
+        onView(
+            allOf(withId(net.gini.android.capture.R.id.gc_app_label), withText(label))
+        ).perform(click())
+        return this
+    }
+
     fun withIdlingResource() {
         val idlingResource = SimpleIdlingResource(500)
         IdlingRegistry.getInstance().register(idlingResource)

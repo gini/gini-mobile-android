@@ -4,6 +4,7 @@ import android.os.SystemClock
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.UiDevice
+import java.util.Locale
 import net.gini.android.capture.R as CaptureR
 
 /**
@@ -180,6 +181,109 @@ class FraudWarningScreen {
     fun pressBack() {
         device.pressBack()
     }
+
+    // ── Additions for PP-4163 ───────────────────────────────────────────────────────────────────
+
+    /** The protection text in [locale] only (see [FraudTexts.string] with a locale). */
+    fun protectionBodyIn(locale: Locale): String =
+        FraudTexts.string(CaptureR.string.gc_fraud_protection_body, locale)
+
+    /**
+     * Waits until [text] is [shown] anywhere in the warning, or nowhere, scrolling to look for it.
+     * Like [waitForProtectionBodyScrolling], for a text given by the test (e.g. in a fixed
+     * language).
+     */
+    fun waitForTextScrolling(text: String, shown: Boolean, timeoutMs: Long = ELEMENT_TIMEOUT): Boolean =
+        waitUntil(timeoutMs) { isTextShown(text) == shown }
+
+    /** [expectedQrVsPrintedTexts], every text resolved in [locale] only. */
+    fun expectedQrVsPrintedTexts(qrIban: String, printedIbans: List<String>, locale: Locale): List<String> =
+        sharedTextsIn(Type.QR_VS_PRINTED, locale) +
+            FraudTexts.string(CaptureR.string.gc_fraud_detected_ibans_title, locale) +
+            FraudTexts.string(CaptureR.string.gc_fraud_qr_iban_label, locale) +
+            FraudTexts.formatIban(qrIban) +
+            FraudTexts.string(CaptureR.string.gc_fraud_printed_iban_label, locale) +
+            printedIbans.map(FraudTexts::formatIban)
+
+    /** [expectedCountryTexts], every text and country name resolved in [locale] only. */
+    fun expectedCountryTexts(
+        senderName: String,
+        senderCountryCode: String,
+        iban: String,
+        locale: Locale
+    ): List<String> =
+        sharedTextsIn(Type.COUNTRY, locale) +
+            FraudTexts.string(CaptureR.string.gc_fraud_sender_label, locale) +
+            FraudTexts.senderLine(senderName, senderCountryCode, locale) +
+            FraudTexts.string(CaptureR.string.gc_fraud_document_iban_label, locale) +
+            FraudTexts.formatIban(iban) +
+            hintsIn(listOf(iban), senderCountryCode, locale)
+
+    /** [expectedCombinedTexts], every text and country name resolved in [locale] only. */
+    fun expectedCombinedTexts(
+        senderName: String,
+        senderCountryCode: String,
+        qrIban: String,
+        printedIbans: List<String>,
+        locale: Locale
+    ): List<String> =
+        sharedTextsIn(Type.COMBINED, locale) +
+            FraudTexts.string(CaptureR.string.gc_fraud_sender_label, locale) +
+            FraudTexts.senderLine(senderName, senderCountryCode, locale) +
+            FraudTexts.string(CaptureR.string.gc_fraud_detected_ibans_title, locale) +
+            FraudTexts.string(CaptureR.string.gc_fraud_qr_iban_label, locale) +
+            FraudTexts.formatIban(qrIban) +
+            FraudTexts.string(CaptureR.string.gc_fraud_printed_iban_label, locale) +
+            printedIbans.map(FraudTexts::formatIban) +
+            hintsIn(listOf(qrIban) + printedIbans, senderCountryCode, locale)
+
+    /**
+     * The footer buttons of the warning in [locale] — "Cancel transfer" and "Proceed anyway" —
+     * that are NOT inside the warning's scrolling content. Empty when both scroll with the
+     * content, as `GiniBottomSheetScaffoldBody` lays them out (the footer is the last child of the
+     * `verticalScroll` column), instead of being pinned below it.
+     *
+     * Call it with long content, e.g. the protection text expanded: see
+     * [ComposeSheetFinder.isInsideScrollableContent] for why.
+     */
+    fun buttonsOutsideScrollableContent(locale: Locale): List<String> =
+        listOf(CaptureR.string.gc_cancel_transfer, CaptureR.string.gc_proceed_anyway)
+            .map { FraudTexts.string(it, locale) }
+            .filterNot(finder::isInsideScrollableContent)
+
+    /**
+     * How often each of [ibans] (unformatted) shows as a row of the warning, counted while the
+     * warning is scrolled from top to bottom. See
+     * [ComposeSheetFinder.collectDescriptionsTopToBottom] for how rows are told apart, and its
+     * limitation: an IBAN repeated under a different label counts twice, an identical row once.
+     */
+    fun ibanRowCounts(ibans: List<String>): Map<String, Int> {
+        val spoken = ibans.associateWith(FraudTexts::spokenIban)
+        val rows = finder.collectDescriptionsTopToBottom(spoken.values.toList())
+        return spoken.mapValues { (_, spokenIban) -> rows.count { spokenIban in it } }
+    }
+
+    /**
+     * The system back gesture: an edge swipe from the left, see [SystemGestures]. A back gesture
+     * only with gesture navigation.
+     */
+    fun performBackGesture(): Boolean = SystemGestures.backSwipeFromLeftEdge()
+
+    /** Swipes down on the warning, from just below its top edge. Returns `false` when it is not open. */
+    fun swipeDown(): Boolean = finder.swipeDownFromTop()
+
+    private fun sharedTextsIn(type: Type, locale: Locale): List<String> = listOf(
+        FraudTexts.string(type.titleRes, locale),
+        FraudTexts.string(type.descriptionRes, locale),
+        FraudTexts.string(CaptureR.string.gc_fraud_protection_title, locale),
+        FraudTexts.string(CaptureR.string.gc_cancel_transfer, locale),
+        FraudTexts.string(CaptureR.string.gc_proceed_anyway, locale)
+    )
+
+    private fun hintsIn(ibans: List<String>, senderCountryCode: String, locale: Locale): List<String> =
+        ibans.map(FraudTexts::ibanCountry)
+            .filter { it != senderCountryCode.uppercase() }
+            .map { FraudTexts.countryHint(it, locale) }
 
     private fun sharedTexts(type: Type): List<String> = listOf(
         FraudTexts.string(type.titleRes),

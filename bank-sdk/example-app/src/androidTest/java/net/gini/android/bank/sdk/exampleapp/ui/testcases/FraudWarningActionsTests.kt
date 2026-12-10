@@ -25,6 +25,11 @@ import org.junit.Test
  * | TC-025 | "Proceed anyway", combined: opens the selection          | [test7_proceedAnywayCombinedOpensSelection] |
  * | TC-017 | back press keeps the warning, country                    | [test8_backPressKeepsCountryWarning] |
  * | TC-017 | back press keeps the warning, combined                   | [test9_backPressKeepsCombinedWarning] |
+ * | PP-4017 (TC-017) | back gesture (edge swipe) keeps the warning    | [test10_backGestureKeepsWarning] |
+ * | PP-4017 (TC-017) | a swipe down keeps the warning                 | [test11_swipeDownKeepsWarning] |
+ *
+ * PP-4017 is the Xray key of TC-017: [test1_backPressKeepsWarning], [test8_backPressKeepsCountryWarning]
+ * and [test9_backPressKeepsCombinedWarning] cover its back key, test10 and test11 its gestures.
  *
  * The feedback after the warning (TC-005) is in [FraudFeedbackTests].
  *
@@ -39,8 +44,14 @@ import org.junit.Test
  *   continues at once with no choice, so the extractions keep the backend's IBAN and BIC.
  * - The warning sheet refuses back, scrim taps and swipes (`GiniBottomSheetScaffold`).
  *
- * The outside tap of TC-017 stays manual: the warning fills its window below the status bar, so
- * on a phone there is no scrim to tap, only the system status bar.
+ * ## What stays manual or partial in PP-4017
+ *
+ * - The outside tap stays manual: the warning fills its window below the status bar, so on a
+ *   phone there is no scrim to tap, only the system status bar.
+ * - The back gesture is performed as an edge swipe from the left edge at mid-height
+ *   ([FraudWarningScreen.performBackGesture]). That swipe is the system back gesture only on a
+ *   device with gesture navigation; with three-button navigation it is an ordinary swipe, so
+ *   [test10_backGestureKeepsWarning] is skipped there. The back key is asserted on every device.
  */
 class FraudWarningActionsTests : FraudWarningTestBase() {
 
@@ -144,25 +155,72 @@ class FraudWarningActionsTests : FraudWarningTestBase() {
         )
     }
 
+    /**
+     * PP-4017 (TC-017): the system back gesture — an edge swipe from the left at mid-height —
+     * does not close the QR-vs-printed warning, and the flow does not move on. Skipped on a device
+     * with button navigation, where that swipe is not a back gesture (see the class KDoc).
+     */
+    @Test
+    fun test10_backGestureKeepsWarning() {
+        assumeGestureNavigation()
+        assertActionKeepsWarning(
+            UiTestMockScenario.FRAUD_QR_MISMATCH,
+            FraudWarningScreen.Type.QR_VS_PRINTED,
+            actionName = "the back gesture"
+        ) {
+            assertTrue("Back gesture could not be performed", fraudWarning.performBackGesture())
+        }
+    }
+
+    /**
+     * PP-4017 (TC-017): a swipe down on the QR-vs-printed warning, from just below its top edge,
+     * does not close it, and the flow does not move on.
+     */
+    @Test
+    fun test11_swipeDownKeepsWarning() {
+        assertActionKeepsWarning(
+            UiTestMockScenario.FRAUD_QR_MISMATCH,
+            FraudWarningScreen.Type.QR_VS_PRINTED,
+            actionName = "a swipe down"
+        ) {
+            assertTrue("Swipe down could not be performed", fraudWarning.swipeDown())
+        }
+    }
+
     private fun assertBackPressKeepsWarning(
         scenario: UiTestMockScenario,
         type: FraudWarningScreen.Type
     ) {
+        assertActionKeepsWarning(scenario, type, actionName = "a back press") {
+            fraudWarning.pressBack()
+        }
+    }
+
+    /**
+     * Opens the warning of [type], runs [action], and checks that the warning stays open with its
+     * title and that the Extractions screen does not open.
+     */
+    private fun assertActionKeepsWarning(
+        scenario: UiTestMockScenario,
+        type: FraudWarningScreen.Type,
+        actionName: String,
+        action: () -> Unit
+    ) {
         processWithScenario(scenario)
         assertWarningShown(type)
 
-        fraudWarning.pressBack()
+        action()
 
         assertTrue(
-            "Fraud warning $type was closed by a back press",
+            "Fraud warning $type was closed by $actionName",
             fraudWarning.staysOpenFor(STAYS_OPEN_MS)
         )
         assertTrue(
-            "Fraud warning $type must still show its title after a back press",
+            "Fraud warning $type must still show its title after $actionName",
             fraudWarning.waitForWarning(type, TITLE_TIMEOUT_MS)
         )
         assertFalse(
-            "Extraction screen must not open after a back press",
+            "Extraction screen must not open after $actionName",
             extractionScreen.isExtractionScreenDisplayedNow()
         )
     }

@@ -16,7 +16,7 @@ import org.junit.Test
  * | TC-002/003 | `fraudSignalsEnabled` off + fraud payload         | [test1_noWarningWhenFlagIsOff] |
  * | TC-004     | an unknown `signalCode` is ignored                | [test2_noWarningForUnknownSignalCode] |
  * | TC-038     | no `fraudSignals` in the result                   | [test3_noWarningWhenFraudSignalsAreMissing] |
- * | TC-006     | an ordinary invoice with the flag on              | [test4_noWarningForOrdinaryInvoiceWithFlagOn] |
+ * | PP-4006 (TC-006) | an ordinary invoice with the flag on, extractions filled | [test4_noWarningForOrdinaryInvoiceWithFlagOn] |
  * | TC-013     | the analysis fails                                | [test5_errorScreenAndNoWarningWhenAnalysisFails] |
  *
  * The gate under test is `FraudSignalsParser.parse`, which returns no signals when the client
@@ -56,12 +56,22 @@ class FraudSignalsFlagTests : FraudWarningTestBase() {
         assertNoWarningAndExtractionsShown()
     }
 
-    /** TC-006: an ordinary invoice with the flag on goes straight to the extractions. */
+    /**
+     * PP-4006 (TC-006): an ordinary invoice with the flag on goes straight to the extractions,
+     * and the SDK hands every extraction of the invoice on: the mock's `INVOICE` result has
+     * `iban`, `amountToPay`, `paymentRecipient` and `paymentPurpose`, and each must be filled.
+     */
     @Test
     fun test4_noWarningForOrdinaryInvoiceWithFlagOn() {
         processWithScenario(UiTestMockScenario.INVOICE)
 
         assertNoWarningAndExtractionsShown()
+        INVOICE_EXTRACTIONS.forEach { name ->
+            assertTrue(
+                "$name must be handed over for an ordinary invoice",
+                extractionScreen.isExtractionFieldFilled(name)
+            )
+        }
     }
 
     /** TC-013: when the analysis fails the SDK opens its Error screen, and no warning. */
@@ -71,5 +81,10 @@ class FraudSignalsFlagTests : FraudWarningTestBase() {
 
         assertTrue("Error screen did not appear", analysisScreen.waitForView("gc_error_header"))
         assertFalse("Fraud warning must not appear", fraudWarning.isAnyWarningDisplayed())
+    }
+
+    private companion object {
+        /** The extractions of the mock's `INVOICE` result (`invoiceExtractions`). */
+        val INVOICE_EXTRACTIONS = listOf("iban", "amountToPay", "paymentRecipient", "paymentPurpose")
     }
 }
