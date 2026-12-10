@@ -4,12 +4,18 @@ import android.os.SystemClock
 import androidx.test.espresso.Espresso
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.By
+import androidx.test.uiautomator.BySelector
+import androidx.test.uiautomator.Direction
+import androidx.test.uiautomator.StaleObjectException
 import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.UiObject2
 import androidx.test.uiautomator.Until
 import net.gini.android.bank.sdk.exampleapp.ui.resources.AmountText
 import net.gini.android.bank.sdk.exampleapp.ui.resources.AppResources
+import net.gini.android.bank.sdk.exampleapp.ui.resources.SkontoTexts
 import java.math.BigDecimal
+import java.time.YearMonth
+import java.util.Locale
 
 /**
  * Page object for the standalone Skonto screen (`SkontoFragment`).
@@ -321,6 +327,338 @@ class SkontoScreen {
 
     // endregion
 
+    // region PP-4163: screen state, in a given locale
+    //
+    // Everything below resolves its strings for the Locale the test names (SkontoTexts.string),
+    // not through sdkString, so a German test compares against German whatever language the
+    // instrumentation context reports.
+
+    /**
+     * Whether the Skonto screen is on screen at this instant — no waiting. For a negative
+     * assertion on another screen (PP-2785), where [isScreenDisplayed] would spend its whole
+     * timeout before reporting the expected `false`.
+     */
+    fun isScreenDisplayedNow(): Boolean = device.hasObject(By.res(DISCOUNT_TITLE))
+
+    /**
+     * Waits for the discount section only. [waitForSkontoScreen] also needs the footer, which in
+     * phone landscape moves into the scrolling column below the fold and is not in the
+     * accessibility tree until scrolled to.
+     */
+    fun waitForDiscountSection(): SkontoScreen {
+        requireTagged(DISCOUNT_TITLE, SCREEN_TIMEOUT)
+        return this
+    }
+
+    /**
+     * Waits until either the Skonto screen or its edge-case info dialog is up, and returns
+     * whether it was the dialog.
+     *
+     * Needed because the two exclude each other in the accessibility tree: while the dialog — a
+     * Compose `Dialog`, its own window — is up, nothing of the screen behind it is visible, so a
+     * plain [waitForSkontoScreen] would time out on a screen that is there. When the screen shows
+     * first, the dialog still gets [DIALOG_ABSENT_TIMEOUT] to appear: both come from the same
+     * initial state, but the dialog's window attaches a frame or two later.
+     */
+    fun waitForScreenOrInfoDialog(locale: Locale): Boolean {
+        val okButton = By.text(infoDialogOkLabel(locale))
+        val deadline = SystemClock.uptimeMillis() + SCREEN_TIMEOUT
+        var dialogShown: Boolean? = null
+        while (dialogShown == null && SystemClock.uptimeMillis() < deadline) {
+            dialogShown = when {
+                device.wait(Until.hasObject(okButton), ANIMATION_POLL_INTERVAL) == true -> true
+                device.hasObject(By.res(DISCOUNT_TITLE)) -> isInfoDialogDisplayed(locale, DIALOG_ABSENT_TIMEOUT)
+                else -> null
+            }
+        }
+        return dialogShown
+            ?: error("Neither the Skonto screen nor its info dialog appeared. ${describeCurrentScreen()}")
+    }
+
+    /** Whether the edge-case info dialog is up, recognised by its OK button in [locale]. */
+    fun isInfoDialogDisplayed(locale: Locale, timeout: Long = DEFAULT_TIMEOUT): Boolean =
+        device.wait(Until.hasObject(By.text(infoDialogOkLabel(locale))), timeout) == true
+
+    /**
+     * Closes the edge-case info dialog with its OK button in [locale]. Unlike
+     * [dismissEdgeCaseInfoDialog] this is not a no-op without a dialog: a test calling it has
+     * just asserted the dialog, so a missing one is a failure.
+     */
+    fun dismissInfoDialog(locale: Locale): SkontoScreen {
+        val okButton = By.text(infoDialogOkLabel(locale))
+        val button = device.wait(Until.findObject(okButton), DEFAULT_TIMEOUT)
+            ?: error("No info dialog to dismiss. ${describeVisibleText()}")
+        button.click()
+        device.wait(Until.gone(okButton), DEFAULT_TIMEOUT)
+        return this
+    }
+
+    private fun infoDialogOkLabel(locale: Locale): String =
+        SkontoTexts.string(net.gini.android.bank.sdk.R.string.gbs_skonto_section_info_dialog_ok_button_text, locale)
+
+    /**
+     * The first node whose whole text matches [pattern], or `null` after [timeout].
+     *
+     * Used for the info banner and the info dialog, neither of which has a test tag (the dialog
+     * is its own Compose root). The banner's percentage is drawn from an `animateFloatAsState`,
+     * so its text passes through in-between values for a moment; waiting for a match, rather than
+     * reading once, is what lets the assertion see the settled text.
+     */
+    fun findTextMatching(pattern: Regex, timeout: Long = DEFAULT_TIMEOUT): UiObject2? =
+        device.wait(Until.findObject(By.text(pattern.toPattern())), timeout)
+
+    /**
+     * Taps the node whose text matches [pattern] — the info banner. The banner's `Row` is the
+     * clickable and its `Text` the node carrying the text; a tap on the text lands inside the
+     * row, which is what a user's tap does too.
+     */
+    fun clickTextMatching(pattern: Regex): SkontoScreen {
+        val node = findTextMatching(pattern)
+            ?: error("No text matching '$pattern' to tap. ${describeVisibleText()}")
+        node.click()
+        return this
+    }
+
+    /** Which title row a "• Aktiviert" / "• Active" label sits in. */
+    enum class HintRow { WITH_SKONTO, WITHOUT_SKONTO, ELSEWHERE }
+
+    /**
+     * The row of every "• Aktiviert" label on screen, waiting up to [ANIMATION_SETTLE_TIMEOUT]
+     * for the list to become [expected] and returning the last list read.
+     *
+     * The label sits in an `AnimatedVisibility` in each section's title row, so right after the
+     * toggle the outgoing label can still be on screen next to the incoming one. A label belongs
+     * to a row when its vertical centre lies within that row's title — the label and the title
+     * are vertically centred in the same `Row`. The "Mit Skonto" title is found by its tag, the
+     * "Ohne Skonto" title by its text in [locale].
+     */
+    fun waitForEnabledHintRows(locale: Locale, expected: List<HintRow>): List<HintRow> {
+        var rows = enabledHintRows(locale)
+        pollUntil(ANIMATION_SETTLE_TIMEOUT) {
+            rows = enabledHintRows(locale)
+            rows == expected
+        }
+        return rows
+    }
+
+    private fun enabledHintRows(locale: Locale): List<HintRow> {
+        // The resource starts with spaces and a bullet ("  •  Aktiviert"); match the trimmed text.
+        val label = SkontoTexts.string(
+            net.gini.android.bank.sdk.R.string.gbs_skonto_section_discount_hint_label_enabled,
+            locale
+        ).trim()
+        val withoutTitleText = SkontoTexts.string(
+            net.gini.android.bank.sdk.R.string.gbs_skonto_section_without_discount_title,
+            locale
+        )
+        val withTitle = device.findObject(By.res(DISCOUNT_TITLE))?.visibleBounds
+        val withoutTitle = device.findObject(By.text(withoutTitleText))?.visibleBounds
+        return device.findObjects(By.textContains(label)).map { node ->
+            val centreY = node.visibleCenter.y
+            when {
+                withTitle != null && centreY in withTitle.top..withTitle.bottom -> HintRow.WITH_SKONTO
+                withoutTitle != null && centreY in withoutTitle.top..withoutTitle.bottom -> HintRow.WITHOUT_SKONTO
+                else -> HintRow.ELSEWHERE
+            }
+        }
+    }
+
+    /**
+     * The final-amount field's value as a number. The field reports its *displayed* text — the
+     * `DecimalInputVisualTransformation` output, with the currency appended while it is disabled —
+     * which [AmountText.parse] reads either way.
+     */
+    fun readFinalAmount(): BigDecimal = AmountText.parse(requireTagged(FINAL_AMOUNT_FIELD).text)
+
+    /**
+     * Whether the final-amount field accepts input. A disabled Compose `TextField` reports
+     * `isEnabled = false`; it is disabled exactly while the discount is off.
+     */
+    fun isFinalAmountFieldEnabled(): Boolean = requireTagged(FINAL_AMOUNT_FIELD).isEnabled
+
+    /**
+     * Whether the expiry-date field opens its picker.
+     *
+     * Not the text field's own enabled state: `GiniTextInput(isDate = true)` wraps the field in
+     * `clearAndSetSemantics`, which drops every semantics property set inside it, the text
+     * field's `disabled` included. What survives is what the Skonto screen puts *outside* that
+     * wrapper — in portrait, `Modifier.clickable(isActive)`, which marks the node disabled while
+     * the discount is off. So in portrait this reads exactly "the discount is on".
+     */
+    fun isExpiryDateFieldEnabled(): Boolean = requireTagged(EXPIRY_DATE_FIELD).isEnabled
+
+    /** Whether the full-amount ("Betrag ohne Abzug") field accepts input. */
+    fun isFullAmountFieldEnabled(locale: Locale): Boolean = requireFullAmountField(locale).isEnabled
+
+    /**
+     * Waits until the final-amount field's trailing [text] (the currency code) is [shown] or
+     * not, and returns whether that state was reached. See [hasTrailingText].
+     *
+     * The field itself has to be found for either answer: for a second after the toggle the
+     * screen hides both amount fields from accessibility (`hideFieldsForTalkBack`), and a field
+     * that is not there must not pass as "no trailing text".
+     */
+    fun waitForFinalAmountTrailingText(text: String, shown: Boolean): Boolean =
+        pollUntil(ANIMATION_SETTLE_TIMEOUT) {
+            device.findObject(By.res(FINAL_AMOUNT_FIELD))?.let { hasTrailingText(it, text) == shown } ?: false
+        }
+
+    /** [waitForFinalAmountTrailingText] for the full-amount field. */
+    fun waitForFullAmountTrailingText(text: String, shown: Boolean, locale: Locale): Boolean =
+        pollUntil(ANIMATION_SETTLE_TIMEOUT) {
+            findFullAmountField(locale)?.let { hasTrailingText(it, text) == shown } ?: false
+        }
+
+    /**
+     * Whether [field] shows [text] as its trailing content — the "EUR" after an amount.
+     *
+     * The trailing `Text` lives in the text field's decoration box, so in the accessibility tree
+     * it is a descendant of the field's node; that is checked first. As a fallback, any node with
+     * exactly [text] whose centre lies inside the field's bounds also counts, in case a Compose
+     * version reports it outside the field's subtree. Exact text, so the field's own value — which
+     * carries the currency inline while disabled ("485,00 EUR") — never counts as trailing.
+     */
+    private fun hasTrailingText(field: UiObject2, text: String): Boolean {
+        if (field.hasObject(By.text(text))) return true
+        val bounds = field.visibleBounds
+        return device.findObjects(By.text(text)).any { bounds.contains(it.visibleCenter.x, it.visibleCenter.y) }
+    }
+
+    /**
+     * The full-amount field: the text field that is neither tagged field. It has no tag, so it is
+     * picked as the untagged `EditText` whose subtree holds its label, falling back to the lowest
+     * untagged `EditText` — the "Ohne Skonto" section is below the discount section.
+     */
+    private fun findFullAmountField(locale: Locale): UiObject2? {
+        val label = SkontoTexts.string(
+            net.gini.android.bank.sdk.R.string.gbs_skonto_section_without_discount_field_amount_hint,
+            locale
+        )
+        val candidates = device.findObjects(By.clazz(EDIT_TEXT))
+            .filter { it.resourceName != FINAL_AMOUNT_FIELD && it.resourceName != EXPIRY_DATE_FIELD }
+        return candidates.firstOrNull { it.hasObject(By.text(label)) }
+            ?: candidates.maxByOrNull { it.visibleBounds.top }
+    }
+
+    private fun requireFullAmountField(locale: Locale): UiObject2 {
+        var field: UiObject2? = null
+        pollUntil(DEFAULT_TIMEOUT) {
+            field = findFullAmountField(locale)
+            field != null
+        }
+        return field ?: error("No full-amount text field on the Skonto screen. ${describeVisibleText()}")
+    }
+
+    /**
+     * The proceed button's label. `GiniButton` is a Material `Button` whose `Text` is a child
+     * node, so the label is read from the button itself or, failing that, from its descendants.
+     */
+    fun readProceedButtonText(): String {
+        val button = requireTagged(PROCEED_BUTTON)
+        return button.text?.takeIf(String::isNotBlank)
+            ?: button.findObjects(By.textContains(""))
+                .mapNotNull { it.text?.takeIf(String::isNotBlank) }
+                .joinToString(" ")
+    }
+
+    /**
+     * The expiry-date field's day of month once it reads [expectedDay], or the last value read
+     * after [DEFAULT_TIMEOUT]. A picked date reaches the field through the ViewModel, a moment
+     * after the picker closes.
+     */
+    fun waitForExpiryDayOfMonth(expectedDay: Int): Int {
+        var day = readExpiryDayOfMonth()
+        pollUntil(DEFAULT_TIMEOUT) {
+            day = readExpiryDayOfMonth()
+            day == expectedDay
+        }
+        return day
+    }
+
+    /**
+     * Whether the calendar button is next to the expiry-date field, in **phone landscape**.
+     *
+     * Only there is it in the accessibility tree: in portrait the calendar is a plain icon inside
+     * the date field, and `GiniTextInput(isDate = true)` clears the field's semantics; in phone
+     * landscape `SkontoDueDateInputSection` moves it out as an `IconButton` with the
+     * `gbs_skonto_calendar_icon_content_description` description, shown while the discount is on.
+     *
+     * Landscape leaves little height, so the screen is scrolled until the date field is in view
+     * (and a little further, so a button beside a field at the bottom edge is not clipped) before
+     * looking. Fails when the date field itself cannot be found — then a "no button" answer would
+     * mean nothing.
+     */
+    fun isCalendarButtonDisplayed(locale: Locale): Boolean {
+        val description = SkontoTexts.string(
+            net.gini.android.bank.sdk.R.string.gbs_skonto_calendar_icon_content_description,
+            locale
+        )
+        scrollDownUntil(By.res(EXPIRY_DATE_FIELD))
+            ?: error("The expiry-date field is not on screen, even after scrolling. ${describeVisibleText()}")
+        device.findObject(By.scrollable(true))?.scroll(Direction.DOWN, EXTRA_SCROLL_PERCENT)
+        return device.wait(Until.hasObject(By.desc(description)), CALENDAR_BUTTON_TIMEOUT) == true
+    }
+
+    private fun scrollDownUntil(selector: BySelector): UiObject2? {
+        var found = device.findObject(selector)
+        val scrollable = device.findObject(By.scrollable(true))
+        var canScroll = scrollable != null
+        var scrolls = 0
+        while (found == null && canScroll && scrolls < MAX_SCROLLS) {
+            canScroll = scrollable?.scroll(Direction.DOWN, SCROLL_PERCENT) == true
+            found = device.findObject(selector)
+            scrolls++
+        }
+        return found
+    }
+
+    /**
+     * Opens the expiry-date picker and returns its page object. [displayedMonth] is the month
+     * of the date the field shows right now: the picker opens on it, and [SkontoDatePicker]
+     * navigates from there.
+     */
+    fun openDatePicker(locale: Locale, displayedMonth: YearMonth): SkontoDatePicker {
+        openExpiryDatePicker(SkontoTexts.string(net.gini.android.capture.R.string.gc_date_picker_select, locale))
+        return SkontoDatePicker(this, locale, displayedMonth).awaitDisplayedMonth()
+    }
+
+    /** [openAndDismissDatePicker] with the picker's buttons in [locale]. */
+    fun openAndDismissDatePicker(locale: Locale): Boolean {
+        val selectLabel = SkontoTexts.string(net.gini.android.capture.R.string.gc_date_picker_select, locale)
+        openExpiryDatePicker(selectLabel)
+
+        val cancelLabel = SkontoTexts.string(net.gini.android.capture.R.string.gc_date_picker_cancel, locale)
+        val cancel = device.wait(Until.findObject(By.text(cancelLabel)), DEFAULT_TIMEOUT)
+            ?: error("Date picker opened but has no '$cancelLabel' button to dismiss it.")
+        cancel.click()
+        device.wait(Until.gone(By.text(selectLabel)), DEFAULT_TIMEOUT)
+        return true
+    }
+
+    /**
+     * Polls [condition] until it holds or [timeout] passes; the same settle loop as
+     * [readFooterTotal]. A node recomposed between lookup and read throws
+     * [StaleObjectException], which counts as "not yet".
+     */
+    private fun pollUntil(timeout: Long, condition: () -> Boolean): Boolean {
+        val deadline = SystemClock.uptimeMillis() + timeout
+        var holds = evaluate(condition)
+        while (!holds && SystemClock.uptimeMillis() < deadline) {
+            SystemClock.sleep(ANIMATION_POLL_INTERVAL)
+            holds = evaluate(condition)
+        }
+        return holds
+    }
+
+    private fun evaluate(condition: () -> Boolean): Boolean =
+        try {
+            condition()
+        } catch (ignored: StaleObjectException) {
+            false
+        }
+
+    // endregion
+
     private companion object {
         const val DEFAULT_TIMEOUT = 5_000L
 
@@ -353,5 +691,17 @@ class SkontoScreen {
         const val EXPIRY_DATE_FIELD = "skontoExpiryDateField"
         const val FOOTER_TOTAL = "skontoFooterTotal"
         const val PROCEED_BUTTON = "skontoProceedButton"
+
+        /** How long the info dialog gets to appear once the screen is up (see waitForScreenOrInfoDialog). */
+        const val DIALOG_ABSENT_TIMEOUT = 1_500L
+
+        /** For the landscape calendar button, once its field is in view. */
+        const val CALENDAR_BUTTON_TIMEOUT = 2_000L
+
+        const val SCROLL_PERCENT = 0.5f
+        const val EXTRA_SCROLL_PERCENT = 0.3f
+        const val MAX_SCROLLS = 6
+
+        const val EDIT_TEXT = "android.widget.EditText"
     }
 }

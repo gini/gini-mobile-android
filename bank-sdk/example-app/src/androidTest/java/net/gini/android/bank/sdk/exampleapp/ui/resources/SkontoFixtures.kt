@@ -118,4 +118,23 @@ object SkontoFixtures {
      * the backend's own rounding could differ, but validation bounds need a number.
      */
     const val VALID_FULL_AMOUNT = "500.00"
+
+    /**
+     * The amount after Skonto printed on [VALID_ASSET]: [VALID_FULL_AMOUNT] less
+     * [VALID_SKONTO_PERCENTAGE] %. It is what the final-amount field arrives with while the
+     * discount is on (PP-2756).
+     */
+    const val VALID_SKONTO_AMOUNT = "485.00"
+
+    /** The Skonto percentage printed on [VALID_ASSET]. */
+    const val VALID_SKONTO_PERCENTAGE = "3"
+
+    /** The currency of every amount on [VALID_ASSET], as the SDK writes it next to an amount. */
+    const val VALID_CURRENCY = "EUR"
+
+    /**
+     * Must match the (expired) skonto deadline printed on [PAST_ASSET]. The date picker opens
+     * on this month, so a test that picks a new date navigates from here.
+     */
+    val PAST_SKONTO_DUE_DATE: LocalDate = LocalDate.of(2025, 8, 8)
 }

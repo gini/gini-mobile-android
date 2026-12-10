@@ -6,7 +6,8 @@ set -e
 # which one is red first.
 #
 #   SkontoReturnAssistantTests              5 tests, REAL backend: the Skonto row and footer
-#                                           (PP-2807), switching it off (PP-2808), the Skonto
+#                                           (PP-2807) with no standalone Skonto screen before it
+#                                           (PP-2785, PP-4163), switching it off (PP-2808), the Skonto
 #                                           screen opened from RA (PP-2809), and the Skonto / RA
 #                                           configuration switches in portrait and landscape
 #                                           (PP-2814, PP-2815). Fixture ra_skonto_valid_2028.pdf:
