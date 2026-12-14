@@ -22,8 +22,9 @@ object QrResultAssertions {
 
     /**
      * Asserts that the extraction screen shows [expected]: IBAN, recipient and purpose equal the
-     * fixture's values, and the amount equals it too. A field the fixture leaves empty (an empty
-     * string, or a null [QrUploadFixtures.QrPayment.amount]) must be empty on screen.
+     * fixture's values, and the amount equals it too. All four rows must be shown; a field the
+     * fixture leaves empty (an empty string, or a null [QrUploadFixtures.QrPayment.amount]) must be
+     * shown as an empty row.
      *
      * The Xray cases name the fields "IBAN, Recipient, Amount, Reference". Their "Reference" is the
      * QR code's remittance text, which the Gini API returns as `paymentPurpose`;
@@ -40,10 +41,12 @@ object QrResultAssertions {
         )
         val rows = extractionScreen.readAllExtractionRows()
         val expectedText = mapOf(IBAN to expected.iban, RECIPIENT to expected.recipient, PURPOSE to expected.purpose)
+        // All four rows must be on screen, also those the fixture expects empty: otherwise a
+        // missing row would read as an empty value below and pass.
         ExtractionRowExpectations.assertRows(
             rows,
-            expectedText.filterValues { it.isNotEmpty() }.keys + listOfNotNull(AMOUNT.takeIf { expected.amount != null }),
-            requireFilled = true,
+            expectedText.keys + AMOUNT,
+            requireFilled = false,
             requireEditable = false,
             context = context
         )
