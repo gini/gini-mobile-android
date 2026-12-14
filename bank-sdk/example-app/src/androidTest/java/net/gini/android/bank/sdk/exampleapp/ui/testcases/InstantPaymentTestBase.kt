@@ -39,6 +39,13 @@ abstract class InstantPaymentTestBase : WarningBottomSheetTestBase() {
     val lightPortraitMode = LightPortraitModeRule()
 
     protected val instantPaymentScreen = InstantPaymentScreen(extractionScreen)
+
+    /**
+     * Whether the Skonto row's discount was switched on when the walk left a
+     * [FlowScreen.RETURN_ASSISTANT_WITH_SKONTO]; `null` when no Return Assistant had a Skonto row.
+     */
+    protected var returnAssistantSkontoOn: Boolean? = null
+        private set
     private val skontoScreen = SkontoScreen()
     private val device = UiDevice.getInstance(InstrumentationRegistry.getInstrumentation())
 
@@ -61,7 +68,16 @@ abstract class InstantPaymentTestBase : WarningBottomSheetTestBase() {
 
     /** A screen the SDK showed between the analysis and the Extractions screen. */
     protected enum class FlowScreen {
+        /** The Return Assistant without a Skonto row. */
         RETURN_ASSISTANT,
+
+        /**
+         * The Return Assistant with a Skonto row — an RA + Skonto document. Kept apart from
+         * [RETURN_ASSISTANT] so an RA + Skonto case cannot pass when the discount is missing, and
+         * an RA-only case fails when a discount shows up.
+         */
+        RETURN_ASSISTANT_WITH_SKONTO,
+
         SKONTO,
 
         /**
@@ -152,6 +168,7 @@ abstract class InstantPaymentTestBase : WarningBottomSheetTestBase() {
      */
     private fun walkToExtractions(asset: String): List<FlowScreen> {
         val flow = mutableListOf<FlowScreen>()
+        returnAssistantSkontoOn = null // a RetryRule retry must not see the failed attempt's value
         repeat(MAX_STEPS) {
             awaitAnyFlowScreen()
             when {
@@ -169,13 +186,20 @@ abstract class InstantPaymentTestBase : WarningBottomSheetTestBase() {
                     device.wait(Until.gone(By.text(skontoDialogOkText)), STEP_TIMEOUT_MS)
                 }
 
+                // Clicked by resource id: DigitalInvoiceScreen.clickGetStartedButtonOnOnboardingScreen
+                // matches the English "Get Started" and does nothing in another device language.
                 device.hasObject(By.res(RA_ONBOARDING_BUTTON)) -> {
-                    digitalInvoiceScreen.clickGetStartedButtonOnOnboardingScreen()
+                    device.findObject(By.res(RA_ONBOARDING_BUTTON)).click()
                     awaitGone(RA_ONBOARDING_BUTTON, "the Return Assistant onboarding")
                 }
 
                 digitalInvoiceScreen.isScreenDisplayed() -> {
-                    flow += FlowScreen.RETURN_ASSISTANT
+                    if (digitalInvoiceScreen.isSkontoRowDisplayed()) {
+                        flow += FlowScreen.RETURN_ASSISTANT_WITH_SKONTO
+                        returnAssistantSkontoOn = digitalInvoiceScreen.isSkontoRowToggleChecked()
+                    } else {
+                        flow += FlowScreen.RETURN_ASSISTANT
+                    }
                     digitalInvoiceScreen.clickProceedButton()
                     awaitGone(RA_LINE_ITEMS, "the Return Assistant")
                 }
@@ -249,7 +273,11 @@ abstract class InstantPaymentTestBase : WarningBottomSheetTestBase() {
 
 
         /** The screens that show which route a document took; the dialogs are not among them. */
-        val ROUTE_SCREENS = setOf(FlowScreen.RETURN_ASSISTANT, FlowScreen.SKONTO)
+        val ROUTE_SCREENS = setOf(
+            FlowScreen.RETURN_ASSISTANT,
+            FlowScreen.RETURN_ASSISTANT_WITH_SKONTO,
+            FlowScreen.SKONTO
+        )
 
         val RA_ONBOARDING_BUTTON: Pattern = Pattern.compile(".*:id/done_button")
         val RA_LINE_ITEMS: Pattern = Pattern.compile(".*:id/line_items")

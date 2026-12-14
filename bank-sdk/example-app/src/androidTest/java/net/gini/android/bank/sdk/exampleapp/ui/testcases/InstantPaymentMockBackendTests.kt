@@ -76,13 +76,20 @@ class InstantPaymentMockBackendTests : InstantPaymentTestBase() {
     }
 
     /**
-     * PP-3030, PP-3031: flag off, a Return Assistant + Skonto invoice. The SDK opens the RA (with
-     * its Skonto row), not the Skonto screen. Blank. Matches Xray.
+     * PP-3030, PP-3031: flag off, a Return Assistant + Skonto invoice. The SDK opens the RA with
+     * its Skonto row — the mock's claimable discount, switched on — not the Skonto screen. Blank.
+     * Matches Xray.
      */
     @Test
     fun test04_disabled_returnAssistantSkonto_showsBlank() {
         armDisabled(UiTestMockScenario.SKONTO_RETURN_ASSISTANT)
-        assertCase(ANY_IMAGE, Entry.IMAGE_UPLOAD, listOf(FlowScreen.RETURN_ASSISTANT), InstantPaymentScreen.BLANK)
+        assertCase(
+            ANY_IMAGE,
+            Entry.IMAGE_UPLOAD,
+            listOf(FlowScreen.RETURN_ASSISTANT_WITH_SKONTO),
+            InstantPaymentScreen.BLANK
+        )
+        assertTrue("The claimable Skonto discount must be switched on", returnAssistantSkontoOn == true)
     }
 
     /** PP-3036, PP-3037: flag off, a document opened from another app. Blank. Matches Xray. */

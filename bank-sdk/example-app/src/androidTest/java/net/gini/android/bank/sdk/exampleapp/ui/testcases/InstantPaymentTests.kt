@@ -121,8 +121,8 @@ class InstantPaymentTests : InstantPaymentTestBase() {
 
     /**
      * PP-3014: an RA + Skonto invoice with the box ticked shows `true`. The API returns valid
-     * `lineItems` for it only sometimes, so the route is the Return Assistant **or** the Skonto
-     * screen; either proves it was not handled as a plain invoice.
+     * `lineItems` for it only sometimes, so the route is the Return Assistant **with its Skonto
+     * row**, or the standalone Skonto screen; either proves the discount was extracted.
      */
     @Test
     fun test11_returnAssistantSkonto_ticked_showsTrue() = assertCase(
@@ -182,11 +182,12 @@ class InstantPaymentTests : InstantPaymentTestBase() {
         assertTrue("The row must stay editable", row?.isEditable == true)
     }
 
-    private fun isRaOrSkonto(route: List<FlowScreen>): Boolean = route == RA || route == SKONTO
+    private fun isRaOrSkonto(route: List<FlowScreen>): Boolean = route == RA_WITH_SKONTO || route == SKONTO
 
     private companion object {
         val RA = listOf(FlowScreen.RETURN_ASSISTANT)
+        val RA_WITH_SKONTO = listOf(FlowScreen.RETURN_ASSISTANT_WITH_SKONTO)
         val SKONTO = listOf(FlowScreen.SKONTO)
-        const val RA_OR_SKONTO_DESCRIPTION = "the Return Assistant or the Skonto screen"
+        const val RA_OR_SKONTO_DESCRIPTION = "the Return Assistant with a Skonto row, or the Skonto screen"
     }
 }
