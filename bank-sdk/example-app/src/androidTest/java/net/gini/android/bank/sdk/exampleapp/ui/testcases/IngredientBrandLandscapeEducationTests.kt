@@ -12,7 +12,7 @@ import org.junit.Test
 
 /**
  * The invoice education with the Gini ingredient brand, with the device turned to landscape on the
- * SDK's camera screen, in dark mode (epic PP-2568, UI tests PP-3478). The portrait/light version is
+ * SDK's camera screen, in dark mode. The portrait/light version is
  * [IngredientBrandEducationTests].
  *
  * The education is a Compose animation, so this class needs system animations ON — it runs in

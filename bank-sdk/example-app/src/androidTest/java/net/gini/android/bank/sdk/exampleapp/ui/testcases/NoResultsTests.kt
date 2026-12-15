@@ -23,8 +23,8 @@ import org.junit.Rule
 import org.junit.Test
 
 /**
- * Test class for No Result screen, reached by importing a document (Xray PP-3190, PP-3192,
- * PP-3193) against the real Gini API. The camera-sourced cases of the same Xray folder are in
+ * Test class for No Result screen, reached by importing a document (the Xray import cases)
+ * against the real Gini API. The camera-sourced cases of the same Xray folder are in
  * [NoResultsMockBackendTests].
  */
 class NoResultsTests {
@@ -54,10 +54,10 @@ class NoResultsTests {
     }
 
     /**
-     * TC-020 / PP-3435 (smoke) and the upload half of PP-2904. The camera half is
+     * TC-020 (smoke) and the upload half of the matching No Results case. The camera half is
      * [ErrorAndNoResultScreenMockBackendTests.test9_cameraPhotoNoResults_showsNoResultScreen].
      *
-     * PP-2958 — single-page invalid invoice uploaded as a picture. On Android the expected result
+     * Single-page invalid invoice uploaded as a picture. On Android the expected result
      * is the No Results screen, not the "Error" dialog the case names: the SDK analyses a readable
      * non-invoice and finds nothing to extract (decided 2026-12-09). An error dialog only appears
      * for a technically broken file (password-protected, too large, too many pages), which is not
@@ -117,8 +117,8 @@ class NoResultsTests {
 
 
     /**
-     * TC-021 / PP-3436 (smoke) and PP-2907. PP-2907 expects an error dialog for a non-invoice
-     * file, but on Android a valid non-invoice PDF opens the No Results screen.
+     * TC-021 (smoke) and the non-invoice file case. That case expects an error dialog for a
+     * non-invoice file, but on Android a valid non-invoice PDF opens the No Results screen.
      */
     @Test
     fun test2_uploadInvalidPdfAndClickEnterManuallyButton_NavigatesToMainScreen() {

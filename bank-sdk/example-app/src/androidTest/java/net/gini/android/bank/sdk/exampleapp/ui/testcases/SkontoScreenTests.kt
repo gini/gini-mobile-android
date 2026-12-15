@@ -27,45 +27,46 @@ import java.time.ZoneId
 import java.util.Locale
 
 /**
- * The standalone Skonto screen — Xray smoke cases TC-009 (PP-3423), TC-010 (PP-3424) and
- * TC-011 (PP-3425), extended in PP-4163 with the Skonto cases of the partly-covered list.
+ * The standalone Skonto screen — Xray smoke cases TC-009, TC-010 and TC-011, extended with the
+ * Skonto cases of the partly-covered list.
  *
  * Android had no Skonto UI coverage at all before this class, which is why six of the 26
  * manual smoke cases had nothing behind them.
  *
- * | Xray    | Case                                         | Test  |
- * |---------|----------------------------------------------|-------|
- * | PP-3423 | TC-009: Skonto screen, discount on           | test1 |
- * | PP-2756 | Discount on: label, hint, amount, date, icon | test1 |
- * | PP-2790 | Valid discount: no alert, hint not tappable  | test1 |
- * | PP-3424 | TC-010: switching the discount off           | test2 |
- * | PP-2757 | Discount off: label, read-only fields        | test2 |
- * | PP-2759 | Discount off: proceed pays the full amount   | test2 |
- * | PP-3425 | TC-011: final amount, expiry date and picker | test3, test4 |
- * | PP-2780 | Picker: default date, selectable range       | test4 |
- * | PP-2765 | Changing the due date                        | test4 |
- * | PP-2787 | Expired discount: alerts, hint per due date  | test6 |
+ * | Case                                         | Test  |
+ * |----------------------------------------------|-------|
+ * | TC-009: Skonto screen, discount on           | test1 |
+ * | Discount on: label, hint, amount, date, icon | test1 |
+ * | Valid discount: no alert, hint not tappable  | test1 |
+ * | TC-010: switching the discount off           | test2 |
+ * | Discount off: label, read-only fields        | test2 |
+ * | Discount off: proceed pays the full amount   | test2 |
+ * | TC-011: final amount, expiry date and picker | test3, test4 |
+ * | Picker: default date, selectable range       | test4 |
+ * | Changing the due date                        | test4 |
+ * | Expired discount: alerts, hint per due date  | test6 |
  *
  * (test1 = [test1_skontoScreenIsDisplayedWithDiscountEnabled], test3 =
  * [test3_editingFinalAmountUpdatesTotal], test2 =
  * [test2_switchingDiscountOffIncreasesTotal], test4 =
  * [test4_expiryDateShowsExtractedDeadlineAndOpensPicker], test6 =
- * [test6_expiredDiscountArrivesWithToggleOff].) PP-2785 — Return Assistant on, no standalone
- * Skonto screen — is in [SkontoReturnAssistantTests.test1_activeSkontoRowOnReturnAssistantScreen].
+ * [test6_expiredDiscountArrivesWithToggleOff].) The case "Return Assistant on, no standalone
+ * Skonto screen" is in [SkontoReturnAssistantTests.test1_activeSkontoRowOnReturnAssistantScreen].
  *
  * ## Android vs. Xray
  *
- * The tests assert what Android does today (`specs/PP-4163-skonto.md`):
+ * The tests assert what Android does today (see the specs folder):
  *
- * - **PP-2756 step 3**, due date in the hint: the hint shows the remaining days and the
+ * - **Discount on, step 3**, due date in the hint: the hint shows the remaining days and the
  *   percentage (`…_info_banner_normal_message`), not the date.
- * - **PP-2757 item 4**, discounted price without EUR: the disabled `GiniAmountTextInput` writes
+ * - **Discount off, item 4**, discounted price without EUR: the disabled `GiniAmountTextInput` writes
  *   the currency inline (`DecimalInputVisualTransformation`, `isCurrencyCodeDisplay = !enabled`);
  *   only the trailing "EUR" node goes, and that is what is asserted.
- * - **PP-2787 step 3**, change the date while expired: the date field is disabled while the
+ * - **Expired discount, step 3**, change the date while expired: the date field is disabled while the
  *   switch is off (`clickable(isActive)`), so the test switches it on first.
- * - **PP-2787 step 6**, the alert text changes for a future date: no edge case, so the banner is
- *   not clickable (`clickable = edgeCase != null`) and no alert opens — as in PP-2790 step 2.
+ * - **Expired discount, step 6**, the alert text changes for a future date: no edge case, so the
+ *   banner is not clickable (`clickable = edgeCase != null`) and no alert opens — as in step 2 of
+ *   the valid-discount case.
  *
  * Not automatable: colours (green dot, green / red hint) — the banner text variant that selects
  * the colour is asserted instead; the calendar icon in portrait — `GiniTextInput(isDate = true)`
@@ -117,7 +118,7 @@ class SkontoScreenTests : SmokeJourneyTestBase() {
      * Imports [asset] and lands on the Skonto screen.
      *
      * With [dismissEdgeCaseDialog] off, nothing is waited for after the analysis: the test
-     * asserts the edge-case dialog itself (it is part of PP-2787 and PP-2790) through
+     * asserts the edge-case dialog itself (it is part of the expired- and valid-discount cases) through
      * `skontoScreen.waitForScreenOrInfoDialog`, and only then waits for the screen.
      */
     private fun openSkontoScreen(
@@ -143,17 +144,17 @@ class SkontoScreenTests : SmokeJourneyTestBase() {
     }
 
     /**
-     * TC-009 / PP-3423 — a valid Skonto invoice lands on the Skonto screen with the
+     * TC-009 — a valid Skonto invoice lands on the Skonto screen with the
      * discount active and the proceed action available.
      *
-     * PP-2756 — with the discount on: the toggle is on; "Aktiviert" shows once, next to
+     * Discount on — the toggle the toggle is on; "Aktiviert" shows once, next to
      * "Mit Skonto" (so not next to "Ohne Skonto"); the hint is the normal message with 3 %
      * (Android shows the remaining days, not the due date — see the class KDoc); the
      * final-amount field holds 485,00 with a trailing "EUR"; the date field shows the 19th;
      * and the calendar button is there in phone landscape. The green dot is a colour and not
      * automatable.
      *
-     * PP-2790 — no info dialog after the screen opens, and tapping the (green, success) hint
+     * Valid discount — no info dialog after the screen opens, and tapping the (green, success) hint
      * opens none either: without an edge case the banner is not clickable.
      */
     @Test
@@ -161,7 +162,7 @@ class SkontoScreenTests : SmokeJourneyTestBase() {
     fun test1_skontoScreenIsDisplayedWithDiscountEnabled() {
         openSkontoScreen(dismissEdgeCaseDialog = false)
         assertFalse(
-            "Expected no info dialog when a still-claimable Skonto screen opens (PP-2790).",
+            "Expected no info dialog when a still-claimable Skonto screen opens.",
             skontoScreen.waitForScreenOrInfoDialog(german)
         )
         skontoScreen.waitForSkontoScreen()
@@ -201,17 +202,17 @@ class SkontoScreenTests : SmokeJourneyTestBase() {
     }
 
     /**
-     * TC-010 / PP-3424 — switching the discount off raises the total, because the invoice
+     * TC-010 — switching the discount off raises the total, because the invoice
      * is then payable at its full amount.
      *
-     * PP-2757 — with the discount off: "Aktiviert" moves to "Ohne Skonto"; the final amount is
+     * Discount off — "Aktiviert" moves to "Ohne Skonto"; the final amount is
      * no longer an input — the field is disabled and loses its trailing "EUR" (Android writes the
      * currency inline into the disabled value instead, so its text is not checked for "EUR");
      * the date field is disabled and, in phone landscape, has no calendar button; the full
      * amount is an input with a trailing "EUR". The rotation also proves the state survives a
      * configuration change: the toggle is still off afterwards.
      *
-     * PP-2759 — "Bestätigen und weiter" proceeds with the amount without discount: the
+     * Proceed without discount — "Bestätigen und weiter" proceeds with the amount without discount: the
      * extraction screen's `amountToPay` is the footer total and the invoice's full amount.
      */
     @Test
@@ -258,7 +259,7 @@ class SkontoScreenTests : SmokeJourneyTestBase() {
     }
 
     /**
-     * TC-011 / PP-3425, first half — editing the final amount updates the footer total, and
+     * TC-011, first half — editing the final amount updates the footer total, and
      * the edited amount is what the extraction screen then carries.
      *
      * [EDITED_FINAL_AMOUNT] is well below any test invoice's full amount, so it does not
@@ -293,17 +294,17 @@ class SkontoScreenTests : SmokeJourneyTestBase() {
     }
 
     /**
-     * TC-011 / PP-3425, second half — the expiry-date field carries the discount deadline the
+     * TC-011, second half — the expiry-date field carries the discount deadline the
      * backend extracted, and opening it brings up the date picker.
      *
-     * PP-2780 — the picker opens on the Skonto due date (19.08.2028 selected), and only today
+     * Picker — the picker opens on the Skonto due date (19.08.2028 selected), and only today
      * through six months out can be picked: today and six months less a day are enabled,
      * yesterday and six months plus a day are not. The boundary days themselves are left
      * alone — `getSkontoSelectableDates` compares Material 3's UTC-midnight day values with a
      * local-time window, so they depend on the time of day. The date field is the screen's
      * only date input, so "all input fields trigger the picker" is the tap that opens it.
      *
-     * PP-2765 — picking today + 7 and confirming changes the field to that date, and the hint
+     * Changing the due date — picking today + 7 and confirming changes the field to that date, and the hint
      * to "Zahlung in 7 Tagen: 3% Skonto".
      *
      * The fixture is dated 2028 so its discount stays claimable, which puts the month the
@@ -395,7 +396,7 @@ class SkontoScreenTests : SmokeJourneyTestBase() {
      * is nothing left to claim. Mirrors iOS's
      * `testSkontoSwitchDisabledForExpiredDiscount`.
      *
-     * PP-2787 — the screen opens with the "expired" info dialog; with the toggle off the hint
+     * Expired discount — the screen opens with the "expired" info dialog; with the toggle off the hint
      * is the expired (red) message and tapping it brings the dialog back. Then the due date is
      * changed — on Android only after switching the discount on, because the date field is
      * disabled while it is off (see the class KDoc):
@@ -455,7 +456,7 @@ class SkontoScreenTests : SmokeJourneyTestBase() {
         }
     }
 
-    /** PP-2790 / PP-2787 step 6: a tap on a hint without an edge case opens no dialog. */
+    /** Valid discount / expired discount step 6: a tap on a hint without an edge case opens no dialog. */
     private fun assertHintTapOpensNoDialog(hint: Regex) {
         skontoScreen.clickTextMatching(hint)
         assertFalse(
@@ -477,7 +478,7 @@ class SkontoScreenTests : SmokeJourneyTestBase() {
         skontoScreen.dismissInfoDialog(german)
     }
 
-    /** PP-2756: the discounted amount, 485,00, with a trailing "EUR". */
+    /** Discount on: the discounted amount, 485,00, with a trailing "EUR". */
     private fun assertDiscountedAmountWithCurrency() {
         assertEquals(
             "Expected the final-amount field to hold the discounted amount " +
@@ -493,7 +494,7 @@ class SkontoScreenTests : SmokeJourneyTestBase() {
     }
 
     /**
-     * PP-2757: the full amount is an input with a trailing "EUR". Checked before
+     * Discount off: the full amount is an input with a trailing "EUR". Checked before
      * [assertDiscountedAmountIsReadOnly] on purpose: it can only pass once the screen shows the
      * amount fields to accessibility again after the toggle, which makes the absence asserted
      * there meaningful.
@@ -512,7 +513,7 @@ class SkontoScreenTests : SmokeJourneyTestBase() {
     }
 
     /**
-     * PP-2757: the discounted amount is plain text — the field is disabled and has no trailing
+     * Discount off: the discounted amount is plain text — the field is disabled and has no trailing
      * "EUR". Its own text is not checked for "EUR": Android writes the currency inline into a
      * disabled amount (see the class KDoc).
      */
@@ -528,7 +529,7 @@ class SkontoScreenTests : SmokeJourneyTestBase() {
         )
     }
 
-    /** PP-2759: the proceed button, its German label, and the full amount on the extraction screen. */
+    /** Proceed without discount: the proceed button, its German label, and the full amount on the extraction screen. */
     private fun proceedAndAssertFullAmountExtracted() {
         val total = skontoScreen.readFooterTotal()
         assertEquals(
@@ -559,7 +560,7 @@ class SkontoScreenTests : SmokeJourneyTestBase() {
         )
     }
 
-    /** PP-2780: today … today + 6 months selectable, the days just outside not. */
+    /** Picker: today … today + 6 months selectable, the days just outside not. */
     private fun assertSelectableRange(picker: SkontoDatePicker) {
         val today = LocalDate.now()
         val sixMonths = today.plusMonths(SELECTABLE_MONTHS)
@@ -590,7 +591,7 @@ class SkontoScreenTests : SmokeJourneyTestBase() {
         )
     }
 
-    /** PP-2787 steps 1–2: the expired hint, and its tap bringing the dialog back. */
+    /** Expired discount, steps 1–2: the expired hint, and its tap bringing the dialog back. */
     private fun assertExpiredHintReopensDialog() {
         val expiredHint = SkontoTexts.templatePattern(
             net.gini.android.bank.sdk.R.string.gbs_skonto_section_discount_info_banner_date_expired_message,
@@ -612,7 +613,7 @@ class SkontoScreenTests : SmokeJourneyTestBase() {
         )
     }
 
-    /** PP-2787 steps 3–4: the due date set to today gives the "pay today" hint and dialog. */
+    /** Expired discount, steps 3–4: the due date set to today gives the "pay today" hint and dialog. */
     private fun assertPayTodayAfterPickingToday() {
         val today = LocalDate.now()
         skontoScreen.openDatePicker(german, YearMonth.from(SkontoFixtures.PAST_SKONTO_DUE_DATE))
@@ -635,7 +636,7 @@ class SkontoScreenTests : SmokeJourneyTestBase() {
         skontoScreen.waitForSkontoScreen()
     }
 
-    /** PP-2787 steps 5–6: a future due date gives the normal hint, and Android shows no dialog. */
+    /** Expired discount, steps 5–6: a future due date gives the normal hint, and Android shows no dialog. */
     private fun assertNormalHintWithoutDialogAfterPickingFutureDate() {
         val today = LocalDate.now()
         val future = today.plusDays(DAYS_AHEAD)
@@ -750,7 +751,7 @@ class SkontoScreenTests : SmokeJourneyTestBase() {
          */
         const val ABOVE_FULL_AMOUNT = "9999.99"
 
-        /** The new due date in PP-2765 / PP-2787: a week out, inside the selectable window. */
+        /** The new due date when changing it and in the expired-discount test: a week out, inside the window. */
         const val DAYS_AHEAD = 7L
 
         /** `getSkontoSelectableDates`: now through six months out. */

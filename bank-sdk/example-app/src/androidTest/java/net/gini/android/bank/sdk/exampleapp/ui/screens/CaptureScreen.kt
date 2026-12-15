@@ -110,7 +110,7 @@ class CaptureScreen {
     fun clickPhotos(): CaptureScreen {
         withIdlingResource()
         // Where the system photo picker exists (API 33+, FileChooserFragment), the entry is the
-        // SDK's own string and follows the app's language (PP-3877). The "Photos" literal stays
+        // SDK's own string and follows the app's language. The "Photos" literal stays
         // for older devices, where the entry is the gallery app's own label.
         onView(
             allOf(
@@ -147,7 +147,7 @@ class CaptureScreen {
     /**
      * [clickFiles] for a test that runs the app in German (`@AppLocale`). The entry is the system
      * Files app's own label, and the chooser loads it in the app's language: "Dateien" in German,
-     * so the English-only [clickFiles] finds nothing (PP-4163, `SkontoScreenTests#test6`).
+     * so the English-only [clickFiles] finds nothing (`SkontoScreenTests#test6`).
      */
     fun clickFilesInEnglishOrGerman(): CaptureScreen {
         withIdlingResource()

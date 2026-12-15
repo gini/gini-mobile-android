@@ -149,7 +149,7 @@ class ExtractionScreenTests {
     }
 
     /**
-     * Xray PP-2464 (PP-4163) — SEPA regression on the transaction summary: a SEPA invoice PDF
+     * SEPA regression on the transaction summary: a SEPA invoice PDF
      * shows the SEPA rows editable and no CX rows; IBAN and purpose can be edited; "Transfer
      * summary" hands the edited values on.
      *
@@ -201,7 +201,7 @@ class ExtractionScreenTests {
             expectedKeys = SEPA_EDITABLE_KEYS,
             requireFilled = false,
             requireEditable = true,
-            context = "PP-2464 SEPA rows, $SEPA_INVOICE_PDF"
+            context = "SEPA rows, $SEPA_INVOICE_PDF"
         )
         assertTrue(
             "Expected the IBAN row to be filled for $SEPA_INVOICE_PDF, but it is '${rows["iban"]?.value}'.",
@@ -210,7 +210,7 @@ class ExtractionScreenTests {
         ExtractionRowExpectations.assertRowsAbsent(
             rows = rows,
             unexpectedKeys = CX_ONLY_KEYS,
-            context = "PP-2464 CX rows in SEPA mode, $SEPA_INVOICE_PDF"
+            context = "CX rows in SEPA mode, $SEPA_INVOICE_PDF"
         )
 
         extractionScreen.replaceExtractionFieldValue("iban", EDITED_IBAN)
@@ -260,7 +260,7 @@ class ExtractionScreenTests {
     private companion object {
         const val SEPA_INVOICE_PDF = "sepa_invoice.pdf"
 
-        /** The SEPA rows PP-2464 requires present and editable — the app's seven editable keys. */
+        /** The SEPA rows the SEPA regression case requires present and editable — the app's seven editable keys. */
         val SEPA_EDITABLE_KEYS = listOf(
             "iban",
             "bic",

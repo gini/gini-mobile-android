@@ -4,7 +4,7 @@ package net.gini.android.bank.sdk.exampleapp.ui.resources
  * Fixture data for the Credit Note warning bottom sheet tests.
  *
  * Follows the same approach as [DueDateFixtures]: a real document driven end to end through
- * the Gini API, with no extraction injection anywhere in the suite (PP-3301 decision 1). The
+ * the Gini API, with no extraction injection anywhere in the suite (decision 1 of the due date hint spec). The
  * warning only fires when the backend returns `businessDocType = CreditNote`, so the document
  * itself is what makes these tests meaningful.
  *
@@ -36,7 +36,7 @@ package net.gini.android.bank.sdk.exampleapp.ui.resources
  * - the printed IBAN is `DE12345678` (10 characters; a German IBAN is 22), so `iban` may not
  *   extract. The proceed-anyway test therefore asserts only what the warning path
  *   guarantees.
- * - the amounts are negative (`Gesamtbetrag -31,20 €`), which PP-2180's notes say should not
+ * - the amounts are negative (`Gesamtbetrag -31,20 €`), which the Credit Note feature story's notes say should not
  *   happen for credit notes in production. It does not affect classification.
  *
  * NO REFRESH DEADLINE, unlike [DueDateFixtures]. Credit note detection does not depend on a

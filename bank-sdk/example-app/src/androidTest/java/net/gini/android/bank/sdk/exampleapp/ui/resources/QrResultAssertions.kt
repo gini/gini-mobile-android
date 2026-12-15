@@ -9,7 +9,7 @@ import org.junit.Assert.fail
 import java.math.BigDecimal
 
 /**
- * The two results the QR file cases of PP-3509 end in, shared by `QrUploadTests` and
+ * The two results the QR file cases end in, shared by `QrUploadTests` and
  * `QrOpenWithTests`: the extraction screen with the QR code's payment data, or the No Results
  * screen of an imported document.
  */

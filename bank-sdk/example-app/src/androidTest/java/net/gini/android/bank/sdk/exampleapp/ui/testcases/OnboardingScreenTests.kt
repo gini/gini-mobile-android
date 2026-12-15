@@ -24,8 +24,8 @@ import org.junit.Rule
 import org.junit.Test
 
 /**
- * Test class for onboarding screen flow: the pages in order (PP-3410, PP-2980–PP-2983), both entry
- * points with the page's text and image (PP-2664), and "onboarding at first launch" (PP-2987).
+ * Test class for onboarding screen flow: the pages in order, both entry points with the page's text
+ * and image, and "onboarding at first launch".
  *
  * Every test starts from a fresh install: the Test Orchestrator clears the package data before each
  * test (`clearPackageData`), so the onboarding shows on the first SDK start of every test.
@@ -49,14 +49,14 @@ class OnboardingScreenTests {
         IdlingRegistry.getInstance().register(idlingResource)
     }
 
-    /** PP-2980: page 1 "Flat paper"; the title assertion is the agreed bar (decided 2026-12-09). */
+    /** Page 1 "Flat paper"; the title assertion is the agreed bar (decided 2026-12-09). */
     @Test
     fun test1_assertFlatPaperTitle() {
         mainScreen.clickPhotoPaymentButton()
         onboardingScreen.checkOnboardingScreenTitle(net.gini.android.capture.R.string.gc_onboarding_align_corners_title)
     }
 
-    /** PP-2981: page 2 "Good lighting"; the title assertion is the agreed bar (decided 2026-12-09). */
+    /** Page 2 "Good lighting"; the title assertion is the agreed bar (decided 2026-12-09). */
     @Test
     fun test2_clickNextButtonAndAssertGoodLightningTitle() {
         mainScreen.clickPhotoPaymentButton()
@@ -64,7 +64,7 @@ class OnboardingScreenTests {
         onboardingScreen.checkOnboardingScreenTitle(net.gini.android.capture.R.string.gc_onboarding_lighting_title)
     }
 
-    /** PP-2982: page 3 "Multiple pages"; the title assertion is the agreed bar (decided 2026-12-09). */
+    /** Page 3 "Multiple pages"; the title assertion is the agreed bar (decided 2026-12-09). */
     @Test
     fun test3_clickNextButtonAndAssertAddMultiPageTitle() {
         mainScreen.clickPhotoPaymentButton()
@@ -74,7 +74,7 @@ class OnboardingScreenTests {
         onboardingScreen.checkOnboardingScreenTitle(net.gini.android.capture.R.string.gc_onboarding_multipage_title)
     }
 
-    /** PP-2983: page 4 "QR code"; the title assertion is the agreed bar (decided 2026-12-09). */
+    /** Page 4 "QR code"; the title assertion is the agreed bar (decided 2026-12-09). */
     @Test
     fun test4_clickNextButtonAndAssertQRCodeTitle() {
         mainScreen.clickPhotoPaymentButton()
@@ -109,7 +109,7 @@ class OnboardingScreenTests {
         onboardingScreen.checkGetStartedButton()
     }
 
-    /** PP-2664 (button entry point, first launch): the onboarding opens on page 1. */
+    /** Button entry point, first launch: the onboarding opens on page 1. */
     @Test
     fun test8a_assertOnboardingOnFirstLaunch() {
         mainScreen.clickPhotoPaymentButton()
@@ -128,7 +128,7 @@ class OnboardingScreenTests {
     }
 
     /**
-     * PP-2664 (IBAN field entry point): the camera icon of the "Enter your IBAN" field opens the
+     * IBAN field entry point: the camera icon of the "Enter your IBAN" field opens the
      * onboarding, and page 1 shows its title, body text and illustration.
      */
     @Test
@@ -142,8 +142,9 @@ class OnboardingScreenTests {
     }
 
     /**
-     * PP-2987, plus the relaunch half of PP-2664: with "onboarding at first launch" on and "at every
-     * launch" off, the onboarding shows on the first SDK start and not after a relaunch.
+     * Onboarding at first launch, plus the relaunch half of the entry-point case: with "onboarding at
+     * first launch" on and "at every launch" off, the onboarding shows on the first SDK start and not
+     * after a relaunch.
      *
      * The process is not killed: Espresso runs inside the app's process, and the Orchestrator's
      * `clearPackageData` would wipe the stored flag between tests anyway. The closest equivalent is

@@ -1,7 +1,7 @@
 #!/bin/bash
 set -e
 #
-# Ingredient brand shard — the Powered by Gini badge and the Gini loading indicator (PP-3478).
+# Ingredient brand shard — the Powered by Gini badge and the Gini loading indicator.
 #
 #   IngredientBrandTests            canned backend (UiTestMockBackend). The mock serves
 #                                   ingredientBrandScreens and holds the analysis back a few

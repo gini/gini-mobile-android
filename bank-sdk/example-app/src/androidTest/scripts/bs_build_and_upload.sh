@@ -19,7 +19,7 @@ set -e
 #   bs_run_group_creditnote.sh     – Credit Note warning bottom sheet
 #   bs_run_group_ingredientbrand.sh           – Ingredient brand (badge + Gini indicator)
 #   bs_run_group_ingredientbrand_education.sh – Ingredient brand during the education (animations ON)
-#   bs_run_group_help.sh           – the Xray "Help menu" folder (PP-3885)
+#   bs_run_group_help.sh           – the Xray "Help menu" folder
 #   bs_run_group_smoke.sh          – the Xray smoke selection (the release gate)
 #   bs_run_all_groups.sh           – builds+uploads ONCE, then triggers every shard
 #   bs_run_release.sh              – the shards in this release's scope (see its header)

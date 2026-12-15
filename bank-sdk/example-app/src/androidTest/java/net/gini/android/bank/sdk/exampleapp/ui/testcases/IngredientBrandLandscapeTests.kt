@@ -14,8 +14,8 @@ import org.junit.Rule
 import org.junit.Test
 
 /**
- * The Gini ingredient brand with the device turned to landscape on the SDK's camera screen, in dark mode (epic PP-2568, UI
- * tests PP-3478). The portrait tests run in light mode; these cover the other combination for
+ * The Gini ingredient brand with the device turned to landscape on the SDK's camera screen, in dark mode. The
+ * portrait tests run in light mode; these cover the other combination for
  * the most important flows, matching the Figma landscape frames (4.1.x, 2.2.x, 1.2.x).
  *
  * The SDK is opened in portrait and the device is turned to landscape on the camera screen

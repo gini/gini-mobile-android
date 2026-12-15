@@ -4,7 +4,7 @@ set -e
 # The Xray smoke suite — the release gate, as ONE BrowserStack build.
 #
 # Unlike the six bs_run_group_*.sh shards, this is not a slice of the suite: it is the
-# selection that covers the manual smoke test set (TC-001…TC-026, Jira PP-3415…PP-3442).
+# selection that covers the manual smoke test set (TC-001…TC-026).
 # The Xray test set is the authoritative mapping; the case each entry covers is named
 # directly above it below, because only the classes written for this change carry their TC
 # id in their own KDoc — the pre-existing classes predate the smoke set and name nothing.
@@ -55,36 +55,36 @@ export BUILD_NAME="${BUILD_NAME:-group-smoke-$(date +%Y%m%d-%H%M%S)}"
 # line, so that form has nowhere to put the case id. Inside an array, each entry can carry
 # the comment that says which Xray case it covers.
 SMOKE_TESTS=(
-  # TC-001 / PP-3415 — the onboarding pages, and that later launches skip them.
+  # TC-001 — the onboarding pages, and that later launches skip them.
   OnboardingScreenTests
 
   # No TC of its own: the flash icon and its on/off state, which need no valid photo.
   CaptureScreenTests
 
-  # TC-004 / PP-3418 (PDF), TC-003 / PP-3417 (picture), TC-016 / PP-3431 (e-invoice PDF).
+  # TC-004 (PDF), TC-003 (picture), TC-016 (e-invoice PDF).
   SmokeJourneyTests
 
-  # TC-009 / PP-3423, TC-010 / PP-3424, TC-011 / PP-3425 — the standalone Skonto screen.
+  # TC-009, TC-010, TC-011 — the standalone Skonto screen.
   SkontoScreenTests
 
-  # TC-006 / PP-3420 — the Return Assistant item toggles and the total they change. Imports
+  # TC-006 — the Return Assistant item toggles and the total they change. Imports
   # the PDF from Files; the case specifies a shared picture, which Espresso cannot do.
   DigitalInvoiceScreenTests
 
-  # TC-007 / PP-3421 — editing an item: name, quantity and unit price.
+  # TC-007 — editing an item: name, quantity and unit price.
   DigitalInvoiceEditButtonTests
 
-  # TC-020 / PP-3435 (picture) and TC-021 / PP-3436 (PDF) — the no-results screen.
+  # TC-020 (picture) and TC-021 (PDF) — the no-results screen.
   NoResultsTests
 
-  # TC-022 / PP-3437 — the no-internet error screen. Assumes itself out on BrowserStack,
+  # TC-022 — the no-internet error screen. Assumes itself out on BrowserStack,
   # where disabling wifi leaves the device online, so the case stays manual there.
   ErrorScreenTests#test2_verifyNetworkErrorScreen
 
-  # TC-024 / PP-3439 — a password-protected PDF is refused with the error dialog.
+  # TC-024 — a password-protected PDF is refused with the error dialog.
   FileImportErrorDialogTests#test1_importPasswordProtectedFileAndVerifyErrorDialogIsDisplayed
 
-  # TC-025 / PP-3440 — choosing more than ten pictures is refused with the limit message.
+  # TC-025 — choosing more than ten pictures is refused with the limit message.
   FileImportErrorDialogTests#test3_selectingMoreThanTenPicturesIsRefusedWithTheLimitMessage
 )
 

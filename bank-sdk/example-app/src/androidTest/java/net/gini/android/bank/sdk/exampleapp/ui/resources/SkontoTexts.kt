@@ -72,7 +72,7 @@ object SkontoTexts {
     fun templateWithoutArgument(resId: Int): String =
         context.getString(resId).replace("%1\$s", "").trim()
 
-    // region texts in a given locale (PP-4163)
+    // region texts in a given locale
     //
     // The functions above read the device's — or the app's — current language. The ones below
     // read the language a test names, the way HelpTexts does: a configuration that holds only

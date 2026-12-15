@@ -8,7 +8,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * The No Results screen reached from the camera (Xray folder "No Result screen", PP-3920),
+ * The No Results screen reached from the camera (Xray folder "No Result screen"),
  * driven by [net.gini.android.bank.sdk.exampleapp.uitestsupport.UiTestMockBackend].
  *
  * ## Why the mock backend and not a real document
@@ -19,7 +19,7 @@ import org.junit.Test
  * photographs the device rack, and a rack photo against the real Gini API is not guaranteed to
  * end in "no results" (a blank image produces an upload error instead). The `NO_RESULTS`
  * scenario ignores the uploaded bytes and answers with empty extractions, which is exactly what
- * PP-3195 ("Testing via API") asks for. All text is asserted by capture-sdk string id, so the
+ * the "Testing via API" Xray case asks for. All text is asserted by capture-sdk string id, so the
  * tests pass in every device locale.
  *
  * ## The QR tests need a real QR code in front of the camera
@@ -41,7 +41,7 @@ class NoResultsMockBackendTests : WarningBottomSheetTestBase() {
 
     private val noResultScreen = NoResultScreen()
 
-    /** PP-3189 / PP-3195: a camera photo with empty extractions shows the full No Results screen. */
+    /** A camera photo with empty extractions shows the full No Results screen. */
     @Test
     fun test1_cameraPhoto_noResults_showsTipsRetakeAndEnterManually() {
         armMockBackend(UiTestMockScenario.NO_RESULTS)
@@ -60,7 +60,7 @@ class NoResultsMockBackendTests : WarningBottomSheetTestBase() {
         assertDisplayed(R.string.gc_noresults_enter_manually)
     }
 
-    /** PP-3191: Retake images on a camera No Results screen returns to the camera. */
+    /** Retake images on a camera No Results screen returns to the camera. */
     @Test
     fun test2_cameraPhoto_retakeImages_returnsToCamera() {
         armMockBackend(UiTestMockScenario.NO_RESULTS)
@@ -72,7 +72,7 @@ class NoResultsMockBackendTests : WarningBottomSheetTestBase() {
         assertTrue("Camera screen is not shown after Retake images", captureScreen.checkScanTextDisplayed())
     }
 
-    /** PP-3190 (camera variant): Enter manually on a camera No Results screen returns to the main screen. */
+    /** Camera variant: Enter manually on a camera No Results screen returns to the main screen. */
     @Test
     fun test3_cameraPhoto_enterManually_returnsToMainScreen() {
         armMockBackend(UiTestMockScenario.NO_RESULTS)
@@ -84,7 +84,7 @@ class NoResultsMockBackendTests : WarningBottomSheetTestBase() {
         assertTrue("Main screen is not shown after Enter manually", mainScreen.assertDescriptionTitle())
     }
 
-    /** PP-3200: the top bar's back button returns to the camera, not to the Review screen. */
+    /** The top bar's back button returns to the camera, not to the Review screen. */
     @Test
     fun test4_cameraPhoto_navigationBack_returnsToCamera() {
         armMockBackend(UiTestMockScenario.NO_RESULTS)
@@ -96,7 +96,7 @@ class NoResultsMockBackendTests : WarningBottomSheetTestBase() {
         assertTrue("Camera screen is not shown after the navigation back button", captureScreen.checkScanTextDisplayed())
     }
 
-    /** PP-3200: the system back button is routed to the camera as well (`handleOnBackPressed`). */
+    /** The system back button is routed to the camera as well (`handleOnBackPressed`). */
     @Test
     fun test5_cameraPhoto_systemBack_returnsToCamera() {
         armMockBackend(UiTestMockScenario.NO_RESULTS)
@@ -108,7 +108,7 @@ class NoResultsMockBackendTests : WarningBottomSheetTestBase() {
         assertTrue("Camera screen is not shown after the system back button", captureScreen.checkScanTextDisplayed())
     }
 
-    /** PP-3194: a payment QR code with empty extractions shows the QR variant of the No Results screen. */
+    /** A payment QR code with empty extractions shows the QR variant of the No Results screen. */
     @Test
     fun test6_qr_noResults_showsQrHeaderFormatsRetakeAndEnterManually() {
         armMockBackend(UiTestMockScenario.NO_RESULTS, qrCodeEducationEnabled = false)
@@ -122,7 +122,7 @@ class NoResultsMockBackendTests : WarningBottomSheetTestBase() {
         assertDisplayed(R.string.gc_noresults_enter_manually)
     }
 
-    /** PP-3196: Enter manually on the QR No Results screen returns to the main screen. */
+    /** Enter manually on the QR No Results screen returns to the main screen. */
     @Test
     fun test7_qr_enterManually_returnsToMainScreen() {
         armMockBackend(UiTestMockScenario.NO_RESULTS, qrCodeEducationEnabled = false)
@@ -134,7 +134,7 @@ class NoResultsMockBackendTests : WarningBottomSheetTestBase() {
         assertTrue("Main screen is not shown after Enter manually", mainScreen.assertDescriptionTitle())
     }
 
-    /** PP-3197: Retake images on the QR No Results screen returns to the camera. */
+    /** Retake images on the QR No Results screen returns to the camera. */
     @Test
     fun test8_qr_retakeImages_returnsToCamera() {
         armMockBackend(UiTestMockScenario.NO_RESULTS, qrCodeEducationEnabled = false)

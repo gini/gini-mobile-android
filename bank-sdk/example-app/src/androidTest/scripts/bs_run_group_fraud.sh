@@ -1,7 +1,7 @@
 #!/bin/bash
 set -e
 #
-# Fraud prevention warning tests (PP-3970): the IBAN mismatch warning and the IBAN selection
+# Fraud prevention warning tests: the IBAN mismatch warning and the IBAN selection
 # sheet of the capture SDK.
 #
 # Every class runs against the canned backend (UiTestMockBackend), so no network, no server
@@ -35,20 +35,19 @@ set -e
 # BrowserStack as its `class` list. (For a local adb run under the Test Orchestrator, filter ONE
 # class at a time — two comma-separated classes start 0 tests.)
 #
-# Xray (PP-4163): PP-4006, PP-4008, PP-4010, PP-4012, PP-4017, PP-4018, PP-4019, PP-4026,
-# PP-4027, PP-4028, PP-4029, PP-4032. The tests that pin a language (@AppLocale) need
-# Android 13+ and are skipped below.
+# The Xray case → test mapping is in specs/ui-test-xray-map.md. The tests that pin a language
+# (@AppLocale) need Android 13+ and are skipped below.
 #
 # Manual remainder:
-# - PP-4017 outside tap: the full-height warning leaves no scrim to tap on a phone, only the
+# - Outside tap: the full-height warning leaves no scrim to tap on a phone, only the
 #   system status bar.
-# - PP-4017 / PP-4028 back gesture: performed as an edge swipe from the left edge, which is a
+# - Back gesture: performed as an edge swipe from the left edge, which is a
 #   system back gesture only with gesture navigation. Those two tests are skipped on a device with
 #   button navigation; the back key is tested on every device. The selection's swipe-down test is
 #   skipped on a tablet (the selection is a dialog there).
 # - Layout and theme ("no distortion or overlap"), and the portrait + dark and landscape + light
 #   combinations: visual, no screenshot testing in the repo.
-# - PP-4032 de-duplication of an IBAN printed twice or with different spacing: needs a new mock
+# - De-duplication of an IBAN printed twice or with different spacing: needs a new mock
 #   scenario.
 #
 # Usage:

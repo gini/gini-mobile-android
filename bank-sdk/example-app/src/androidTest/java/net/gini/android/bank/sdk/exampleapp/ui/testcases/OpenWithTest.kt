@@ -109,7 +109,7 @@ class OpenWithTest {
     }
 
     /**
-     * PP-2956 (entry path only) — two images sent via "open with" reach the extractions list.
+     * Two images sent via "open with" reach the extractions list (entry path only).
      * Page count and an extracted value are asserted only on the in-app upload path,
      * [ImportPdfImageTests.test5_uploadMultiplePagesValidInvoiceShowsExtractions].
      */
@@ -119,7 +119,7 @@ class OpenWithTest {
     }
 
     /**
-     * PP-2956 (entry path only) — two images sent via "open with" reach the extractions list.
+     * Two images sent via "open with" reach the extractions list (entry path only).
      * Page count and an extracted value are asserted only on the in-app upload path,
      * [ImportPdfImageTests.test5_uploadMultiplePagesValidInvoiceShowsExtractions].
      */
@@ -129,7 +129,7 @@ class OpenWithTest {
     }
 
     /**
-     * PP-2956 (entry path only) — two images sent via "open with" reach the extractions list.
+     * Two images sent via "open with" reach the extractions list (entry path only).
      * Page count and an extracted value are asserted only on the in-app upload path,
      * [ImportPdfImageTests.test5_uploadMultiplePagesValidInvoiceShowsExtractions].
      */
@@ -139,7 +139,7 @@ class OpenWithTest {
     }
 
     /**
-     * PP-2910 (adapted) — a file type the SDK does not accept never starts the capture flow.
+     * Adapted: a file type the SDK does not accept never starts the capture flow.
      *
      * The Xray case expects an error dialog, but Android has none on this path: the SDK's Files
      * picker only offers PDF/XML, so an unsupported type can only arrive through "open with". There

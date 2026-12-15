@@ -7,9 +7,9 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * The Gini ingredient brand on the camera screen's QR code overlay (epic PP-2568, UI tests
- * PP-3478). A QR code scan does not open the Analysis screen: the "QR code detected" popup, the
- * QR education and the invoice retrieval all run as an overlay on the camera screen, and the same
+ * The Gini ingredient brand on the camera screen's QR code overlay. A QR code scan does not open
+ * the Analysis screen: the "QR code detected" popup, the QR education and the invoice retrieval
+ * all run as an overlay on the camera screen, and the same
  * `ingredientBrandScreens` entry "Analysis" switches the badge and the Gini mark there.
  *
  * ## These tests need a real QR code in front of the camera

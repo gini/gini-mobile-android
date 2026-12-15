@@ -113,7 +113,7 @@ class CaptureScreenTests {
     }
 
     /**
-     * Xray PP-2944 (flash default setting off): with the configuration left at its defaults the
+     * Flash default setting off: with the configuration left at its defaults the
      * "Flash default state" switch is off, and the camera opens with the flash off.
      */
     @Test
@@ -131,7 +131,7 @@ class CaptureScreenTests {
     }
 
     /**
-     * Xray PP-2944 (flash not visible): with "Display flash button" turned off, the camera screen
+     * Flash not visible: with "Display flash button" turned off, the camera screen
      * shows no flash button at all.
      */
     @Test

@@ -14,7 +14,7 @@ import org.junit.Test
 /**
  * The Error and No Results screens, driven by the canned backend
  * ([net.gini.android.bank.sdk.exampleapp.uitestsupport.UiTestMockBackend]) — Xray folder
- * "Error & No result screens" (PP-3918; the case → test table is in specs/PP-3918-feature.md).
+ * "Error & No result screens" (the case → test mapping is in specs/ui-test-xray-map.md).
  *
  * The SDK picks the error screen from the failed request's status code or cause
  * (`ErrorType.typeFromError`). A device cannot make the real API answer 401 or 503, and
@@ -25,7 +25,7 @@ import org.junit.Test
  * document (`ErrorFragmentImpl.shouldAllowRetakeImages`). On BrowserStack the camera sees the device
  * rack; the mock ignores the bytes.
  *
- * The "Login Error Screens" cases (PP-2911 – PP-2917) share these tests: a failed login reaches the
+ * The "Login Error Screens" cases share these tests: a failed login reaches the
  * same mapping, so the screen is identical. The login request itself stays a manual Charles check.
  */
 class ErrorAndNoResultScreenMockBackendTests : WarningBottomSheetTestBase() {
@@ -33,28 +33,28 @@ class ErrorAndNoResultScreenMockBackendTests : WarningBottomSheetTestBase() {
     private val errorScreen = ErrorScreen()
     private val noResultScreen = NoResultScreen()
 
-    /** PP-2895, PP-2903 — no internet. The real offline variant is [ErrorScreenTests.test2_verifyNetworkErrorScreen]. */
+    /** No internet. The real offline variant is [ErrorScreenTests.test2_verifyNetworkErrorScreen]. */
     @Test
     fun test1_noConnection_showsConnectionErrorScreen() {
         showErrorScreenFor(UiTestMockAnalysisFailure.NO_CONNECTION)
         assertErrorScreen(ErrorType.NO_CONNECTION)
     }
 
-    /** PP-2896, PP-2901, PP-2911, PP-2914 — the backend refuses the document (400). */
+    /** The backend refuses the document (400). */
     @Test
     fun test2_status400_showsUploadErrorScreen() {
         showErrorScreenFor(UiTestMockAnalysisFailure.UPLOAD)
         assertErrorScreen(ErrorType.UPLOAD)
     }
 
-    /** PP-2897, PP-2912 — authentication failed (401). */
+    /** Authentication failed (401). */
     @Test
     fun test3_status401_showsAuthErrorScreen() {
         showErrorScreenFor(UiTestMockAnalysisFailure.AUTH)
         assertErrorScreen(ErrorType.AUTH)
     }
 
-    /** PP-2898, PP-2917 — a failure with no status code and no known cause. */
+    /** A failure with no status code and no known cause. */
     @Test
     fun test4_genericFailure_showsUnexpectedErrorScreen() {
         showErrorScreenFor(UiTestMockAnalysisFailure.GENERIC)
@@ -62,7 +62,7 @@ class ErrorAndNoResultScreenMockBackendTests : WarningBottomSheetTestBase() {
     }
 
     /**
-     * PP-2899, PP-2916 — an unexpected server response (502). Same title as the generic error, so
+     * An unexpected server response (502). Same title as the generic error, so
      * the body text is what tells the two apart.
      */
     @Test
@@ -71,21 +71,21 @@ class ErrorAndNoResultScreenMockBackendTests : WarningBottomSheetTestBase() {
         assertErrorScreen(ErrorType.SERVER)
     }
 
-    /** PP-2900, PP-2915 — maintenance (503). */
+    /** Maintenance (503). */
     @Test
     fun test6_status503_showsMaintenanceErrorScreen() {
         showErrorScreenFor(UiTestMockAnalysisFailure.MAINTENANCE)
         assertErrorScreen(ErrorType.MAINTENANCE)
     }
 
-    /** PP-2913 — service unavailable (500). */
+    /** Service unavailable (500). */
     @Test
     fun test7_status500_showsServiceUnavailableErrorScreen() {
         showErrorScreenFor(UiTestMockAnalysisFailure.OUTAGE)
         assertErrorScreen(ErrorType.OUTAGE)
     }
 
-    /** PP-2902 — "Back To Camera" returns to the camera screen. */
+    /** "Back To Camera" returns to the camera screen. */
     @Test
     fun test8_backToCamera_returnsToCameraScreen() {
         showErrorScreenFor(UiTestMockAnalysisFailure.UPLOAD)
@@ -97,7 +97,7 @@ class ErrorAndNoResultScreenMockBackendTests : WarningBottomSheetTestBase() {
     }
 
     /**
-     * PP-2904 — a camera photo that yields no extractions opens the No Results screen. The upload
+     * A camera photo that yields no extractions opens the No Results screen. The upload
      * variant is [NoResultsTests.test1_uploadInvalidImageAndClickEnterManuallyButton_NavigatesToMainScreen].
      */
     @Test

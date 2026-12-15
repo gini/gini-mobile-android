@@ -166,7 +166,8 @@ touched.
 
 **Test rules**
 - Each test's KDoc names its Xray key(s). One key maps to exactly one test; one test may cover several
-  keys.
+  keys. *Superseded on 2026-12-15 after review of PR #1059: the UI test code cites no ticket keys any
+  more; the case → test map is `specs/ui-test-xray-map.md` and the tables in this spec.*
 - Assert every expected result of the Xray case (extracted fields, No Results screen, error dialogs). Where
   the app differs from Xray, the test asserts what the app does and the spec records the difference.
 - German texts in Xray: run with `AppLocaleRule`/`@AppLocale(GERMAN)` and resolve texts from `R.string`;

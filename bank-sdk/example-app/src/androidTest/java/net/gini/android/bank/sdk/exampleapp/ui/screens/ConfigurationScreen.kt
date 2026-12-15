@@ -125,7 +125,7 @@ class ConfigurationScreen {
         return this
     }
 
-    /** PP-2944: the "Flash default state" switch, scrolled into view, is off. */
+    /** The "Flash default state" switch, scrolled into view, is off. */
     fun assertFlashOnByDefaultSwitchIsOff(): ConfigurationScreen {
         onView(ViewMatchers.withId(R.id.switch_flashOnByDefault))
             .perform(closeSoftKeyboard(), scrollTo())

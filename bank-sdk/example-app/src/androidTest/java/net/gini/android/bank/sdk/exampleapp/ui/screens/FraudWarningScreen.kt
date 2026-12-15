@@ -182,7 +182,7 @@ class FraudWarningScreen {
         device.pressBack()
     }
 
-    // ── Additions for PP-4163 ───────────────────────────────────────────────────────────────────
+    // ── Additions for the Fraud UI tests ────────────────────────────────────────────────────────
 
     /** The protection text in [locale] only (see [FraudTexts.string] with a locale). */
     fun protectionBodyIn(locale: Locale): String =

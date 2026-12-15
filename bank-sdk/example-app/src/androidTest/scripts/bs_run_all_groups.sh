@@ -89,7 +89,7 @@ run_group "extraction" \
 run_group "import" \
   ImportPdfImageTests FileImportErrorDialogTests ErrorScreenTests OpenWithTest
 
-# QR codes uploaded or opened with the app as a file (PP-3509), real backend.
+# QR codes uploaded or opened with the app as a file, real backend.
 run_group "qr" \
   QrUploadTests QrOpenWithTests
 
@@ -111,7 +111,7 @@ run_group "fraud" \
   FraudWarningLandscapeTests \
   FraudSkontoTests
 
-# Skonto + Return Assistant (PP-3916): real backend, plus the mock for the date edge cases.
+# Skonto + Return Assistant: real backend, plus the mock for the date edge cases.
 run_group "skontora" \
   SkontoReturnAssistantTests \
   SkontoReturnAssistantMockBackendTests
@@ -127,12 +127,12 @@ BS_DISABLE_ANIMATIONS=false run_group "ingredientbrand_education" \
   IngredientBrandEducationTests \
   IngredientBrandLandscapeEducationTests
 
-# Onboarding swipe, Skip and Get Started (PP-3883). Only this class: bs_run_group_onboarding.sh
+# Onboarding swipe, Skip and Get Started. Only this class: bs_run_group_onboarding.sh
 # also lists OnboardingScreenTests, which runs here in the ui group already.
 run_group "onboarding" \
   OnboardingNavigationTests
 
-# Canned backend — every error screen on demand, including no internet (PP-3918).
+# Canned backend — every error screen on demand, including no internet.
 # Only this class: bs_run_group_errorscreens.sh also lists ErrorScreenTests, NoResultsTests,
 # FileImportErrorDialogTests and an OpenWithTest method, which run here in the import and
 # extraction groups already.

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Render the QR code fixtures of the PP-3509 UI tests (QrUploadTests, QrOpenWithTests).
+"""Render the QR code fixtures of the QR file UI tests (QrUploadTests, QrOpenWithTests).
 
 Every fixture is one A4 page at 150 dpi: a QR code in the middle and the caption
-"TESTDATEN - PP-3509 - keine echte Rechnung" under it. Each one is written twice, as
+"TESTDATEN - keine echte Rechnung" under it. Each one is written twice, as
 `<name>.png` (picture cases) and `<name>.pdf` (PDF cases, the same page as a raster PDF).
 
 All payment data is test data: the recipients are made up ("Gini Testdaten ..."), and the
@@ -36,7 +36,7 @@ OUT_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "
 
 W, H = 1240, 1754  # A4 at 150 dpi
 QR_SIZE = 620  # upper bound of the QR code's side, quiet zone included
-CAPTION = "TESTDATEN - PP-3509 - keine echte Rechnung"
+CAPTION = "TESTDATEN - keine echte Rechnung"
 
 FONTS = [
     "/System/Library/Fonts/Helvetica.ttc",  # macOS
@@ -55,7 +55,7 @@ VALID_EUR = "\n".join([
     "EUR12.34",
     "",
     "",
-    "PP-3509 Testdaten",
+    "Testdaten QR-Code",
 ])
 
 # Same layout, but malformed: the IBAN check digits are wrong (00) and the name is empty.
@@ -67,7 +67,7 @@ INVALID = "\n".join([
     "EUR12.34",
     "",
     "",
-    "PP-3509 Testdaten",
+    "Testdaten QR-Code",
 ])
 
 # Swiss QR bill, Implementation Guidelines 2.0: SPC, 0200, coding 1, IBAN, creditor (7 lines,
@@ -81,12 +81,12 @@ NOT_EUR = "\n".join(
     + [""] * 7
     + ["12.34", "CHF"]
     + [""] * 7
-    + ["NON", "", "PP-3509 Testdaten", "EPD"]
+    + ["NON", "", "Testdaten QR-Code", "EPD"]
 )
 
-EPS = "epspayment://eps.or.at/?transactionid=pp3509-testdaten"
+EPS = "epspayment://eps.or.at/?transactionid=testdaten"
 
-NO_PAYMENT_DATA = "PP-3509 Testdaten - kein Zahlungs-QR-Code"
+NO_PAYMENT_DATA = "Testdaten - kein Zahlungs-QR-Code"
 
 FIXTURES = {
     "qr_valid_eur": VALID_EUR,

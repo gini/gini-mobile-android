@@ -42,7 +42,7 @@ import java.util.Properties
  * All values are confirmed via GiniCapture.getInstance().productTag once the SDK
  * is running (after clickPhotoPaymentButton()).
  *
- * test1–5 and test9 are network-free. test6–8 (PP-4163, Xray PP-2448/2449/2450) import a PDF
+ * test1–5 and test9 are network-free. test6–8 (the CX Payment Xray cases) import a PDF
  * and analyse it on the real Gini backend; they are skipped where `test.properties` sets
  * `ignoreLocalTests=true` and their extra setup lives in `prepareRealBackendImport`, which
  * test1–5 never call.
@@ -163,10 +163,10 @@ class ProductTagConfigurationTests {
         assertEquals(customValue, productTag.value)
     }
 
-    // ── PP-4163 CX Payment cases (real Gini backend from here on, except test9) ──
+    // ── CX Payment cases (real Gini backend from here on, except test9) ──
 
     /**
-     * Xray PP-2448 — with the default product tag (SEPA, no settings touched), a SEPA invoice PDF
+     * With the default product tag (SEPA, no settings touched), a SEPA invoice PDF
      * reaches the extraction screen with the SEPA rows filled.
      *
      * Asserted: the SDK ran with [ProductTag.SepaExtractions], and each key of [SEPA_SUMMARY_KEYS]
@@ -192,12 +192,12 @@ class ProductTagConfigurationTests {
             expectedKeys = SEPA_SUMMARY_KEYS,
             requireFilled = true,
             requireEditable = false,
-            context = "PP-2448 default tag, $SEPA_INVOICE_PDF"
+            context = "default tag, $SEPA_INVOICE_PDF"
         )
     }
 
     /**
-     * Xray PP-2449 — SEPA set explicitly in the settings (CX switch on, then off again, as in
+     * SEPA set explicitly in the settings (CX switch on, then off again, as in
      * [test2_sepaExtractionsCanBeSet]); a SEPA invoice PDF then shows the SEPA rows filled.
      *
      * Asserted: the CX switch ends unchecked, the SDK ran with [ProductTag.SepaExtractions], and
@@ -222,12 +222,12 @@ class ProductTagConfigurationTests {
             expectedKeys = SEPA_SUMMARY_KEYS,
             requireFilled = true,
             requireEditable = false,
-            context = "PP-2449 explicit SEPA tag, $SEPA_INVOICE_PDF"
+            context = "explicit SEPA tag, $SEPA_INVOICE_PDF"
         )
     }
 
     /**
-     * Xray PP-2450 — with the CX switch on, a cross-border invoice PDF shows the CX rows, all
+     * With the CX switch on, a cross-border invoice PDF shows the CX rows, all
      * editable.
      *
      * Asserted: the SDK ran with [ProductTag.CxExtractions], and each key of [CX_KEYS] has a row
@@ -259,12 +259,12 @@ class ProductTagConfigurationTests {
             expectedKeys = CX_KEYS,
             requireFilled = true,
             requireEditable = true,
-            context = "PP-2450 CX tag, $CX_INVOICE_PDF"
+            context = "CX tag, $CX_INVOICE_PDF"
         )
     }
 
     /**
-     * Xray PP-2471 — SEPA set explicitly (CX on, then off) with QR scanning on: the camera's
+     * SEPA set explicitly (CX on, then off) with QR scanning on: the camera's
      * info label reads "Scan invoice or QR code".
      *
      * Asserted: the CX switch ends unchecked; the settings show "QR code scanning" checked and
@@ -374,10 +374,10 @@ class ProductTagConfigurationTests {
     private companion object {
         const val SEPA_INVOICE_PDF = "sepa_invoice.pdf"
 
-        /** Cross-border invoice, copied unchanged from gini-mobile-ios (see the PP-4163 spec). */
+        /** Cross-border invoice, copied unchanged from gini-mobile-ios (see the specs folder). */
         const val CX_INVOICE_PDF = "cx_invoice.pdf"
 
-        /** The SEPA rows named in PP-2448 / PP-2449 ("e.g." list). */
+        /** The SEPA rows named in the default and explicit SEPA tag Xray cases ("e.g." list). */
         val SEPA_SUMMARY_KEYS = listOf(
             "iban",
             "bic",
@@ -389,7 +389,7 @@ class ProductTagConfigurationTests {
             "paymentState"
         )
 
-        /** The CX rows named in PP-2450 ("e.g." list). */
+        /** The CX rows named in the CX tag Xray case ("e.g." list). */
         val CX_KEYS = listOf(
             "creditorName",
             "creditorAccountNumber",

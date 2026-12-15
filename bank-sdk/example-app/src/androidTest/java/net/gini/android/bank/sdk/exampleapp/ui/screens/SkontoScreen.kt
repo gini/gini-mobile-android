@@ -327,7 +327,7 @@ class SkontoScreen {
 
     // endregion
 
-    // region PP-4163: screen state, in a given locale
+    // region Screen state, in a given locale
     //
     // Everything below resolves its strings for the Locale the test names (SkontoTexts.string),
     // not through sdkString, so a German test compares against German whatever language the
@@ -335,8 +335,8 @@ class SkontoScreen {
 
     /**
      * Whether the Skonto screen is on screen at this instant — no waiting. For a negative
-     * assertion on another screen (PP-2785), where [isScreenDisplayed] would spend its whole
-     * timeout before reporting the expected `false`.
+     * assertion on another screen (the Return Assistant screen), where [isScreenDisplayed] would
+     * spend its whole timeout before reporting the expected `false`.
      */
     fun isScreenDisplayedNow(): Boolean = device.hasObject(By.res(DISCOUNT_TITLE))
 

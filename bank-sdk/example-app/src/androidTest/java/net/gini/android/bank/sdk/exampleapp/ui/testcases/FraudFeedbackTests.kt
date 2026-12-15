@@ -10,7 +10,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * The feedback the SDK sends after the fraud prevention warning (PP-3970), for every warning type,
+ * The feedback the SDK sends after the fraud prevention warning, for every warning type,
  * driven by [net.gini.android.bank.sdk.exampleapp.uitestsupport.UiTestMockBackend].
  *
  * Xray test cases covered (TC-005, one test per case):

@@ -3,7 +3,7 @@ package net.gini.android.bank.sdk.exampleapp.ui.resources
 import java.math.BigDecimal
 
 /**
- * Fixture data for the Return Assistant (digital invoice) tests on [RA_ASSET] (PP-4163).
+ * Fixture data for the Return Assistant (digital invoice) tests on [RA_ASSET].
  *
  * Read from the rendered page of `Testrechnung-RA-1.pdf` (Klarna / ZOETOP, a scan, analysed
  * by the real backend):

@@ -30,8 +30,8 @@ import org.junit.Test
  * No automation for step 4 and 5, since it is not part of our SDK
  *
  * Also covers a multi-page photo upload through to extraction
- * ([test5_uploadMultiplePagesValidInvoiceShowsExtractions], PP-2956) and the GIF photo format
- * ([test6_uploadGifPhoto], PP-2967).
+ * ([test5_uploadMultiplePagesValidInvoiceShowsExtractions]) and the GIF photo format
+ * ([test6_uploadGifPhoto]).
  */
 class ImportPdfImageTests {
     @get:Rule(order = Int.MIN_VALUE)
@@ -125,9 +125,9 @@ class ImportPdfImageTests {
     }
 
     /**
-     * Imports a real `.heic` photo through the gallery — the flow PP-3499 is about.
+     * Imports a real `.heic` photo through the gallery — the HEIC import flow.
      *
-     * Before that ticket the SDK refused HEIC outright and the user got the
+     * Before HEIC support was added the SDK refused HEIC outright and the user got the
      * "file type not supported" dialog instead of ever reaching review. Reaching the
      * review screen is therefore what proves the import worked, the same way it does for
      * a JPEG in [test1_uploadPhoto].
@@ -139,7 +139,7 @@ class ImportPdfImageTests {
      * The asset is inserted into MediaStore with its true `image/heic` type — storing it as
      * anything else would make this pass without exercising HEIC at all.
      *
-     * Also PP-2967 (photo upload formats) — the HEIC format.
+     * Also the photo upload formats case — the HEIC format.
      */
     @Test
     fun test4_uploadHeicPhoto() {
@@ -155,7 +155,7 @@ class ImportPdfImageTests {
     }
 
     /**
-     * PP-2956 — a multi-page valid invoice uploaded through the in-app upload option is analysed
+     * A multi-page valid invoice uploaded through the in-app upload option is analysed
      * and the user lands on the extraction screen with the payment fields filled. The "open with"
      * entry path of the same case is `OpenWithTest#opening_images_with_*_launches_Bank_SDK`.
      *
@@ -226,7 +226,7 @@ class ImportPdfImageTests {
     }
 
     /**
-     * PP-2967 — photo upload formats: GIF. Same bar as [test4_uploadHeicPhoto] — the Review
+     * Photo upload formats: GIF. Same bar as [test4_uploadHeicPhoto] — the Review
      * screen is reached through Files → Photos.
      *
      * GIF is a supported import type (`FileImportValidator`, `MimeType.IMAGE_GIF`). The asset is

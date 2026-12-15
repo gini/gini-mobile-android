@@ -18,7 +18,7 @@ import org.junit.Rule
 import org.junit.Test
 
 /**
- * Xray "QR Code" cases in which a QR code file is opened with the app (PP-3509): "Open with" /
+ * Xray "QR Code" cases in which a QR code file is opened with the app: "Open with" /
  * "Share with" from another app. The in-app upload variants are in [QrUploadTests].
  *
  * Steps 3–5 of these cases — the system's action list, the share sheet and choosing the app —
@@ -49,60 +49,60 @@ class QrOpenWithTests {
         scenario?.close()
     }
 
-    /** PP-3265 — a valid payment QR code as PDF: Analysis screen, then the extraction screen with its payment data. */
+    /** A valid payment QR code as PDF: Analysis screen, then the extraction screen with its payment data. */
     @Test
     fun test01_openValidQrPdf_showsExtractions() {
         openWith(QrUploadFixtures.VALID_EUR_PDF, QrUploadFixtures.PDF_MIME_TYPE)
-        QrResultAssertions.assertExtractions(QrUploadFixtures.VALID_EUR, "PP-3265 open with valid QR PDF")
+        QrResultAssertions.assertExtractions(QrUploadFixtures.VALID_EUR, "open with valid QR PDF")
     }
 
-    /** PP-3266 — a valid payment QR code as a picture: Analysis screen, then the extraction screen with its payment data. */
+    /** A valid payment QR code as a picture: Analysis screen, then the extraction screen with its payment data. */
     @Test
     fun test02_openValidQrPicture_showsExtractions() {
         openWith(QrUploadFixtures.VALID_EUR_PNG, QrUploadFixtures.PNG_MIME_TYPE)
-        QrResultAssertions.assertExtractions(QrUploadFixtures.VALID_EUR, "PP-3266 open with valid QR picture")
+        QrResultAssertions.assertExtractions(QrUploadFixtures.VALID_EUR, "open with valid QR picture")
     }
 
-    /** PP-3268 — a QR code without payment data as PDF: Analysis screen, then the No Results screen. */
+    /** A QR code without payment data as PDF: Analysis screen, then the No Results screen. */
     @Test
     fun test03_openNoPaymentDataQrPdf_showsNoResults() {
         openWith(QrUploadFixtures.NO_PAYMENT_DATA_PDF, QrUploadFixtures.PDF_MIME_TYPE)
-        QrResultAssertions.assertImportNoResults("PP-3268 open with QR without payment data, PDF")
+        QrResultAssertions.assertImportNoResults("open with QR without payment data, PDF")
     }
 
-    /** PP-3269 — a QR code without payment data as a picture: Analysis screen, then the No Results screen. */
+    /** A QR code without payment data as a picture: Analysis screen, then the No Results screen. */
     @Test
     fun test04_openNoPaymentDataQrPicture_showsNoResults() {
         openWith(QrUploadFixtures.NO_PAYMENT_DATA_PNG, QrUploadFixtures.PNG_MIME_TYPE)
-        QrResultAssertions.assertImportNoResults("PP-3269 open with QR without payment data, picture")
+        QrResultAssertions.assertImportNoResults("open with QR without payment data, picture")
     }
 
-    /** PP-3271 — a PDF with irrelevant content (no invoice, no QR code): Analysis screen, then the No Results screen. */
+    /** A PDF with irrelevant content (no invoice, no QR code): Analysis screen, then the No Results screen. */
     @Test
     fun test05_openIrrelevantPdf_showsNoResults() {
         openWith(QrUploadFixtures.IRRELEVANT_PDF, QrUploadFixtures.PDF_MIME_TYPE)
-        QrResultAssertions.assertImportNoResults("PP-3271 open with irrelevant PDF")
+        QrResultAssertions.assertImportNoResults("open with irrelevant PDF")
     }
 
-    /** PP-3272 — a picture with irrelevant content: Analysis screen, then the No Results screen. */
+    /** A picture with irrelevant content: Analysis screen, then the No Results screen. */
     @Test
     fun test06_openIrrelevantPicture_showsNoResults() {
         openWith(QrUploadFixtures.IRRELEVANT_PNG, QrUploadFixtures.PNG_MIME_TYPE)
-        QrResultAssertions.assertImportNoResults("PP-3272 open with irrelevant picture")
+        QrResultAssertions.assertImportNoResults("open with irrelevant picture")
     }
 
-    /** PP-3276 — a valid EPS QR code as PDF: Analysis screen, then the No Results screen. */
+    /** A valid EPS QR code as PDF: Analysis screen, then the No Results screen. */
     @Test
     fun test07_openEpsQrPdf_showsNoResults() {
         openWith(QrUploadFixtures.EPS_PDF, QrUploadFixtures.PDF_MIME_TYPE)
-        QrResultAssertions.assertImportNoResults("PP-3276 open with EPS QR PDF")
+        QrResultAssertions.assertImportNoResults("open with EPS QR PDF")
     }
 
-    /** PP-3277 — a valid EPS QR code as a picture: Analysis screen, then the No Results screen. */
+    /** A valid EPS QR code as a picture: Analysis screen, then the No Results screen. */
     @Test
     fun test08_openEpsQrPicture_showsNoResults() {
         openWith(QrUploadFixtures.EPS_PNG, QrUploadFixtures.PNG_MIME_TYPE)
-        QrResultAssertions.assertImportNoResults("PP-3277 open with EPS QR picture")
+        QrResultAssertions.assertImportNoResults("open with EPS QR picture")
     }
 
     /**

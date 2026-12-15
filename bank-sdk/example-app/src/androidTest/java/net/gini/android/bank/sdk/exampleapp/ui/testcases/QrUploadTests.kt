@@ -29,7 +29,7 @@ import org.junit.Rule
 import org.junit.Test
 
 /**
- * Xray "QR Code" cases in which a QR code reaches the SDK through the in-app upload (PP-3509):
+ * Xray "QR Code" cases in which a QR code reaches the SDK through the in-app upload:
  * camera screen → Files → the system file picker for a PDF, or Photos → the system photo picker
  * for a picture. The "Open with" variants of the same files are in [QrOpenWithTests].
  *
@@ -38,7 +38,7 @@ import org.junit.Test
  * Gini API extracts the payment data, and these tests run against the real backend.
  *
  * Where Android differs from the Xray steps (the full list is the "Android vs Xray" table of
- * `specs/PP-3509-feature.md`):
+ * the QR file spec in the specs folder):
  * - PDF tests: a PDF skips the Review screen and goes straight to analysis, so the "Review screen
  *   with Process" step of the PDF cases does not exist on Android.
  * - Extraction tests: the Xray field "Reference" is the QR code's remittance text, which the Gini
@@ -86,15 +86,15 @@ class QrUploadTests {
         IdlingRegistry.getInstance().unregister(idlingResource)
     }
 
-    /** PP-2675 — a valid payment QR code as PDF opens the extraction screen with its IBAN, recipient, amount and purpose (Xray: "Reference"). */
+    /** A valid payment QR code as PDF opens the extraction screen with its IBAN, recipient, amount and purpose (Xray: "Reference"). */
     @Test
     fun test01_uploadValidQrPdf_showsExtractions() {
         uploadPdf(QrUploadFixtures.VALID_EUR_PDF)
-        QrResultAssertions.assertExtractions(QrUploadFixtures.VALID_EUR, "PP-2675 valid QR PDF")
+        QrResultAssertions.assertExtractions(QrUploadFixtures.VALID_EUR, "valid QR PDF")
     }
 
     /**
-     * PP-2677 — a malformed payment QR code as PDF.
+     * A malformed payment QR code as PDF.
      *
      * Android differs from Xray: the case expects the No Results screen, but the Gini API only
      * drops the invalid IBAN and the empty recipient and still returns amount and purpose, so the
@@ -104,57 +104,57 @@ class QrUploadTests {
     @Test
     fun test02_uploadInvalidQrPdf_showsExtractionsWithoutIbanAndRecipient() {
         uploadPdf(QrUploadFixtures.INVALID_PDF)
-        QrResultAssertions.assertExtractions(QrUploadFixtures.INVALID, "PP-2677 invalid QR PDF")
+        QrResultAssertions.assertExtractions(QrUploadFixtures.INVALID, "invalid QR PDF")
     }
 
     /**
-     * PP-2678 — a valid payment QR code as a photo: Review screen, Process, then the extraction
+     * A valid payment QR code as a photo: Review screen, Process, then the extraction
      * screen with its IBAN, recipient, amount and purpose (Xray: "Reference").
      */
     @Test
     fun test03_uploadValidQrPhoto_showsExtractions() {
         uploadPhotoAndProcess(QrUploadFixtures.VALID_EUR_PNG)
-        QrResultAssertions.assertExtractions(QrUploadFixtures.VALID_EUR, "PP-2678 valid QR photo")
+        QrResultAssertions.assertExtractions(QrUploadFixtures.VALID_EUR, "valid QR photo")
     }
 
     /**
-     * PP-2679 — a malformed payment QR code as a photo: Review, Process, then the extraction
+     * A malformed payment QR code as a photo: Review, Process, then the extraction
      * screen with IBAN and recipient empty. Same difference from Xray as
      * [test02_uploadInvalidQrPdf_showsExtractionsWithoutIbanAndRecipient].
      */
     @Test
     fun test04_uploadInvalidQrPhoto_showsExtractionsWithoutIbanAndRecipient() {
         uploadPhotoAndProcess(QrUploadFixtures.INVALID_PNG)
-        QrResultAssertions.assertExtractions(QrUploadFixtures.INVALID, "PP-2679 invalid QR photo")
+        QrResultAssertions.assertExtractions(QrUploadFixtures.INVALID, "invalid QR photo")
     }
 
     /**
-     * PP-3204 — a valid QR code in a currency other than EUR (CHF) as PDF: the extraction screen
-     * shows IBAN, recipient and purpose (Xray: "Reference"), and `amountToPay` stays empty (backend rule PP-2732).
+     * A valid QR code in a currency other than EUR (CHF) as PDF: the extraction screen
+     * shows IBAN, recipient and purpose (Xray: "Reference"), and `amountToPay` stays empty (backend rule).
      */
     @Test
     fun test05_uploadNotEurQrPdf_showsExtractionsWithoutAmount() {
         uploadPdf(QrUploadFixtures.NOT_EUR_PDF)
-        QrResultAssertions.assertExtractions(QrUploadFixtures.NOT_EUR, "PP-3204 non-EUR QR PDF")
+        QrResultAssertions.assertExtractions(QrUploadFixtures.NOT_EUR, "non-EUR QR PDF")
     }
 
-    /** PP-3205 — the photo variant of [test05_uploadNotEurQrPdf_showsExtractionsWithoutAmount]. */
+    /** The photo variant of [test05_uploadNotEurQrPdf_showsExtractionsWithoutAmount]. */
     @Test
     fun test06_uploadNotEurQrPhoto_showsExtractionsWithoutAmount() {
         uploadPhotoAndProcess(QrUploadFixtures.NOT_EUR_PNG)
-        QrResultAssertions.assertExtractions(QrUploadFixtures.NOT_EUR, "PP-3205 non-EUR QR photo")
+        QrResultAssertions.assertExtractions(QrUploadFixtures.NOT_EUR, "non-EUR QR photo")
     }
 
-    /** PP-3214 — a QR code without payment data as PDF: Analysis screen, then the No Results screen. */
+    /** A QR code without payment data as PDF: Analysis screen, then the No Results screen. */
     @Test
     fun test07_uploadNoPaymentDataQrPdf_showsNoResults() {
         uploadPdf(QrUploadFixtures.NO_PAYMENT_DATA_PDF)
-        assertAnalysisScreen("PP-3214")
-        QrResultAssertions.assertImportNoResults("PP-3214 QR without payment data, PDF")
+        assertAnalysisScreen("QR without payment data, PDF")
+        QrResultAssertions.assertImportNoResults("QR without payment data, PDF")
     }
 
     /**
-     * PP-3215 — a QR code without payment data as PNG: Review, Process, then the No Results
+     * A QR code without payment data as PNG: Review, Process, then the No Results
      * screen. The Analysis screen the case names is not asserted: the picture was uploaded while
      * the Review screen was open, so analysis lasts well under a second (0.6 s on BrowserStack)
      * and cannot be caught reliably.
@@ -162,26 +162,26 @@ class QrUploadTests {
     @Test
     fun test08_uploadNoPaymentDataQrPng_showsNoResults() {
         uploadPhotoAndProcess(QrUploadFixtures.NO_PAYMENT_DATA_PNG)
-        QrResultAssertions.assertImportNoResults("PP-3215 QR without payment data, PNG")
+        QrResultAssertions.assertImportNoResults("QR without payment data, PNG")
     }
 
-    /** PP-3274 — a valid EPS QR code as PDF: Analysis screen, then the No Results screen. */
+    /** A valid EPS QR code as PDF: Analysis screen, then the No Results screen. */
     @Test
     fun test09_uploadEpsQrPdf_showsNoResults() {
         uploadPdf(QrUploadFixtures.EPS_PDF)
-        assertAnalysisScreen("PP-3274")
-        QrResultAssertions.assertImportNoResults("PP-3274 EPS QR PDF")
+        assertAnalysisScreen("EPS QR PDF")
+        QrResultAssertions.assertImportNoResults("EPS QR PDF")
     }
 
     /**
-     * PP-3275 — a valid EPS QR code as a picture: Review, Process, then the No Results screen.
+     * A valid EPS QR code as a picture: Review, Process, then the No Results screen.
      * The Analysis screen is not asserted, for the reason given in
      * [test08_uploadNoPaymentDataQrPng_showsNoResults].
      */
     @Test
     fun test10_uploadEpsQrPhoto_showsNoResults() {
         uploadPhotoAndProcess(QrUploadFixtures.EPS_PNG)
-        QrResultAssertions.assertImportNoResults("PP-3275 EPS QR picture")
+        QrResultAssertions.assertImportNoResults("EPS QR picture")
     }
 
     /** Opens the capture flow with Return Assistant and Skonto off, and the attach dialog suppressed. */
@@ -244,8 +244,8 @@ class QrUploadTests {
         reviewScreen.clickProcessButton()
     }
 
-    private fun assertAnalysisScreen(xrayKey: String) {
-        assertTrue("$xrayKey: the Analysis screen did not appear.", analysisScreen.waitForAnalysisScreen())
+    private fun assertAnalysisScreen(context: String) {
+        assertTrue("$context: the Analysis screen did not appear.", analysisScreen.waitForAnalysisScreen())
     }
 
     private companion object {
