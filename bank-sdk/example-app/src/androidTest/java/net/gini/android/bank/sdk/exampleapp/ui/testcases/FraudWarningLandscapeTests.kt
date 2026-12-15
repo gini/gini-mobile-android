@@ -17,7 +17,7 @@ import org.junit.Rule
 import org.junit.Test
 
 /**
- * The fraud prevention warning (PP-3970) and its IBAN selection sheet with the device turned to
+ * The fraud prevention warning and its IBAN selection sheet with the device turned to
  * landscape on the SDK's camera screen, in dark mode, driven by
  * [net.gini.android.bank.sdk.exampleapp.uitestsupport.UiTestMockBackend]. The portrait tests run
  * in light mode; these cover the other combination.
@@ -29,21 +29,22 @@ import org.junit.Test
  * | TC-007/008 | QR-vs-printed warning content            | [test1_landscapeDark_qrVsPrintedWarningContent] |
  * | TC-009/010 | country warning content                  | [test2_landscapeDark_countryWarningContent] |
  * | TC-011/012 | combined warning content                 | [test3_landscapeDark_combinedWarningContent] |
- * | PP-4018    | English drop-down, buttons scroll        | [test4_landscapeDark_protectionRowExpandsAndCollapses] |
+ * | TC-018/019 | English drop-down, buttons scroll        | [test4_landscapeDark_protectionRowExpandsAndCollapses] |
  * | TC-020     | "Cancel transfer" ends the flow          | [test5_landscapeDark_cancelTransfer] |
  * | TC-024     | "Proceed anyway", country: extractions   | [test6_landscapeDark_proceedAnywayCountry] |
  * | TC-026     | selection content, QR-vs-printed         | [test7_landscapeDark_selectionContentQrVsPrinted] |
- * | PP-4026    | English selection, none preselected      | [test8_landscapeDark_selectionContentCombined] |
+ * | TC-027     | English selection, none preselected      | [test8_landscapeDark_selectionContentCombined] |
  * | TC-031     | printed IBAN chosen: shown, bic empty    | [test9_landscapeDark_continueWithPrintedIban] |
- * | PP-4008    | QR-vs-printed warning in German          | [test10_landscapeDark_german_qrVsPrintedWarningContent] |
- * | PP-4010    | country warning in German, protection    | [test11_landscapeDark_german_countryWarningContent] |
- * | PP-4012    | combined warning in German               | [test12_landscapeDark_german_combinedWarningContent] |
- * | PP-4019    | German drop-down, buttons scroll | [test13_landscapeDark_german_protectionRowExpandsAndCollapses] |
- * | PP-4027    | German selection, none preselected       | [test14_landscapeDark_german_selectionContentCombined] |
+ * | —          | QR-vs-printed warning in German          | [test10_landscapeDark_german_qrVsPrintedWarningContent] |
+ * | —          | country warning in German, protection    | [test11_landscapeDark_german_countryWarningContent] |
+ * | —          | combined warning in German               | [test12_landscapeDark_german_combinedWarningContent] |
+ * | —          | German drop-down, buttons scroll | [test13_landscapeDark_german_protectionRowExpandsAndCollapses] |
+ * | —          | German selection, none preselected       | [test14_landscapeDark_german_selectionContentCombined] |
  *
- * PP-4018 and PP-4026 map to TC-018/019 and TC-027; both also check that the buttons scroll with
- * the content and that no IBAN is preselected. Tests 1–3 resolve their texts in the language the
- * app runs in. Tests that name a language set it with [AppLocaleRule] and `@AppLocale`
+ * The Xray cases of the rows without a TC id are listed in specs/ui-test-xray-map.md. The
+ * TC-018/019 and TC-027 rows also check that the buttons scroll with the content and that no IBAN
+ * is preselected. Tests 1–3 resolve their texts in the language the app runs in. Tests that name
+ * a language set it with [AppLocaleRule] and `@AppLocale`
  * (Android 13+, skipped below), resolve the expected texts in that language only, and check that
  * the key texts differ from English. The portrait + light counterparts are in
  * [FraudWarningContentTests] and [IbanSelectionSheetTests].
@@ -161,7 +162,7 @@ class FraudWarningLandscapeTests : FraudWarningTestBase() {
     }
 
     /**
-     * PP-4018 (TC-018 / TC-019), in English: the warning's English texts; the protection text
+     * TC-018 / TC-019, in English: the warning's English texts; the protection text
      * starts collapsed, opens on a tap, closes on the next; and both buttons scroll with the
      * content instead of being pinned below it.
      */
@@ -241,7 +242,7 @@ class FraudWarningLandscapeTests : FraudWarningTestBase() {
     }
 
     /**
-     * PP-4026 (TC-027), in English: in the combined case each IBAN also carries its country hint,
+     * TC-027, in English: in the combined case each IBAN also carries its country hint,
      * and no IBAN is chosen when the sheet opens.
      */
     @Test
@@ -285,7 +286,7 @@ class FraudWarningLandscapeTests : FraudWarningTestBase() {
     }
 
     /**
-     * PP-4008: the QR-vs-printed warning in German — title, description, the protection row
+     * The QR-vs-printed warning in German — title, description, the protection row
      * folded, the list title, both labels, both IBANs and both buttons.
      */
     @Test
@@ -309,7 +310,7 @@ class FraudWarningLandscapeTests : FraudWarningTestBase() {
     }
 
     /**
-     * PP-4010: the country warning in German — the sender line and the hint with German country
+     * The country warning in German — the sender line and the hint with German country
      * names — and tapping "Wie schütze ich mich?" shows the German protection text.
      */
     @Test
@@ -334,7 +335,7 @@ class FraudWarningLandscapeTests : FraudWarningTestBase() {
         assertProtectionOpensIn(german)
     }
 
-    /** PP-4012: the combined warning in German — the sender card, both IBANs and their hints. */
+    /** The combined warning in German — the sender card, both IBANs and their hints. */
     @Test
     @AppLocale(AppLocaleRule.GERMAN)
     fun test12_landscapeDark_german_combinedWarningContent() {
@@ -358,7 +359,7 @@ class FraudWarningLandscapeTests : FraudWarningTestBase() {
     }
 
     /**
-     * PP-4019: the drop-down of [test4_landscapeDark_protectionRowExpandsAndCollapses] in German,
+     * The drop-down of [test4_landscapeDark_protectionRowExpandsAndCollapses] in German,
      * including the check that both buttons scroll with the content.
      */
     @Test
@@ -368,7 +369,7 @@ class FraudWarningLandscapeTests : FraudWarningTestBase() {
     }
 
     /**
-     * PP-4027: the combined selection in German — title, labels, both IBANs with their German
+     * The combined selection in German — title, labels, both IBANs with their German
      * country hints, footnote and "Weiter" — with no IBAN chosen when the sheet opens.
      */
     @Test
@@ -378,7 +379,7 @@ class FraudWarningLandscapeTests : FraudWarningTestBase() {
     }
 
     /**
-     * The drop-down test of PP-4018 / PP-4019 on the QR-vs-printed warning in [locale]: the
+     * The drop-down test of TC-018 / TC-019 on the QR-vs-printed warning in [locale]: the
      * warning's texts in that language, then [assertProtectionDropDownIn], which looks for the
      * protection text by scrolling (it can open below the bottom edge of the sheet in landscape).
      */
@@ -401,7 +402,7 @@ class FraudWarningLandscapeTests : FraudWarningTestBase() {
     }
 
     /**
-     * The combined selection in [locale] (PP-4026, PP-4027): every text, and no IBAN preselected,
+     * The combined selection in [locale]: every text, and no IBAN preselected,
      * read in one walk down the sheet, which is taller than the window here and never scrolled up.
      */
     private fun assertSelectionContentInLandscape(locale: Locale) {

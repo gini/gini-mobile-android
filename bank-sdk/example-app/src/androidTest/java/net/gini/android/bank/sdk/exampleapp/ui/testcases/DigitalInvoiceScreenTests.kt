@@ -33,12 +33,12 @@ import java.math.BigDecimal
  *
  * Runs on [DigitalInvoiceFixtures.RA_ASSET].
  *
- * | Xray | Case | Test |
- * |---|---|---|
- * | PP-2857 | onboarding shows text, button and illustration | [test1_digitalInvoiceOnboardingScreenIsDisplayed] |
- * | PP-2879 | RA on: "Get started" lists every position | [test1_digitalInvoiceOnboardingScreenIsDisplayed] |
- * | PP-2858 | item off: greyed out, price subtracted | [test2_disableToggleSwitchToRemoveItemFromList] |
- * | PP-2863 | other charges shown and in the total | [test5_verifyAdditionalChargesOnDigitalInvoice] |
+ * | Case | Test |
+ * |---|---|
+ * | onboarding shows text, button and illustration | [test1_digitalInvoiceOnboardingScreenIsDisplayed] |
+ * | RA on: "Get started" lists every position | [test1_digitalInvoiceOnboardingScreenIsDisplayed] |
+ * | item off: greyed out, price subtracted | [test2_disableToggleSwitchToRemoveItemFromList] |
+ * | other charges shown and in the total | [test5_verifyAdditionalChargesOnDigitalInvoice] |
  */
 class DigitalInvoiceScreenTests {
     @get:Rule(order = Int.MIN_VALUE)
@@ -76,8 +76,8 @@ class DigitalInvoiceScreenTests {
     }
 
     /**
-     * PP-2857: the digital invoice onboarding shows its text, button **and** illustration.
-     * PP-2879: with the Return Assistant on, "Get started" leads to the digital invoice listing
+     * The digital invoice onboarding shows its text, button **and** illustration.
+     * With the Return Assistant on, "Get started" leads to the digital invoice listing
      * every position of the invoice.
      *
      * The Return Assistant is enabled explicitly (Skonto off — the fixture has none), so the
@@ -135,7 +135,7 @@ class DigitalInvoiceScreenTests {
     }
 
     /**
-     * PP-2858: switching a line item off greys it out and subtracts its price from the total.
+     * Switching a line item off greys it out and subtracts its price from the total.
      *
      * "Greyed out" is asserted as the row's disabled state, which is what greys it. The total is
      * read at full precision before and after, and must drop by exactly the first row's gross
@@ -224,7 +224,7 @@ class DigitalInvoiceScreenTests {
     }
 
     /**
-     * PP-2863: other charges are shown and included in the total.
+     * Other charges are shown and included in the total.
      *
      * The fixture has no tax line, so "taxes" is not checked. The "Other charges" add-on must
      * read [DigitalInvoiceFixtures.RA_OTHER_CHARGES], and the footer total must equal the sum

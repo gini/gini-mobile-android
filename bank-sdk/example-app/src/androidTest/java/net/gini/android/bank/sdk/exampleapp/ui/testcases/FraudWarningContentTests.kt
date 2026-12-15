@@ -13,7 +13,7 @@ import org.junit.Rule
 import org.junit.Test
 
 /**
- * What the fraud prevention warning shows (PP-3970), driven by
+ * What the fraud prevention warning shows, driven by
  * [net.gini.android.bank.sdk.exampleapp.uitestsupport.UiTestMockBackend]. Portrait, light mode.
  *
  * Xray test cases covered:
@@ -23,19 +23,19 @@ import org.junit.Test
  * | TC-007/008    | QR-vs-printed warning content                      | [test1_qrVsPrintedWarningContent] |
  * | TC-009/010    | country warning content                            | [test2_countryWarningContent] |
  * | TC-011/012    | combined warning content                           | [test3_combinedWarningContent] |
- * | PP-4032       | several printed IBANs, each once, also selection   | [test4_severalPrintedIbansAreListed] |
+ * | TC-032        | several printed IBANs, each once, also selection   | [test4_severalPrintedIbansAreListed] |
  * | TC-033        | QR signal without another printed IBAN: no warning | [test5_noWarningForQrSignalWithoutOtherPrintedIban] |
- * | PP-4018       | English drop-down, buttons scroll with content     | [test6_protectionRowExpandsAndCollapses] |
+ * | TC-018/019    | English drop-down, buttons scroll with content     | [test6_protectionRowExpandsAndCollapses] |
  * | TC-018/019    | the same, country                                  | [test7_protectionRowExpandsAndCollapsesCountry] |
  * | TC-018/019    | the same, combined                                 | [test8_protectionRowExpandsAndCollapsesCombined] |
- * | PP-4008       | QR-vs-printed warning in German                    | [test9_german_qrVsPrintedWarningContent] |
- * | PP-4010       | country warning in German, protection text opens   | [test10_german_countryWarningContent] |
- * | PP-4012       | combined warning in German                         | [test11_german_combinedWarningContent] |
- * | PP-4019       | German drop-down, buttons scroll   | [test12_german_protectionRowExpandsAndCollapses] |
+ * | —             | QR-vs-printed warning in German                    | [test9_german_qrVsPrintedWarningContent] |
+ * | —             | country warning in German, protection text opens   | [test10_german_countryWarningContent] |
+ * | —             | combined warning in German                         | [test11_german_combinedWarningContent] |
+ * | —             | German drop-down, buttons scroll   | [test12_german_protectionRowExpandsAndCollapses] |
  *
- * PP-4032 is the Xray key of TC-032 and PP-4018 of TC-018/019.
+ * The Xray cases of the rows without a TC id are listed in specs/ui-test-xray-map.md.
  *
- * The landscape + dark counterparts of PP-4008/4010/4012/4018/4019 are in
+ * The landscape + dark counterparts of tests 6 and 9–12 are in
  * [FraudWarningLandscapeTests].
  *
  * Tests 1–8 resolve every text from capture-sdk's resources in the language the app runs in and
@@ -131,7 +131,7 @@ class FraudWarningContentTests : FraudWarningTestBase() {
     }
 
     /**
-     * PP-4032 (TC-032): both printed IBANs are listed under the QR code IBAN, and each IBAN shows
+     * TC-032: both printed IBANs are listed under the QR code IBAN, and each IBAN shows
      * once. The mock lists the QR code IBAN among the printed candidates, so the SDK must not
      * repeat it as a printed IBAN (`IBANMismatchArgsMapper.printedIbans`). "Proceed anyway" then
      * opens the selection with the same three IBANs, none chosen, each of which can be chosen.
@@ -191,7 +191,7 @@ class FraudWarningContentTests : FraudWarningTestBase() {
     }
 
     /**
-     * PP-4018 (TC-018 / TC-019), QR-vs-printed, in English: the warning shows its English texts,
+     * TC-018 / TC-019, QR-vs-printed, in English: the warning shows its English texts,
      * tapping the row shows the protection text, tapping again hides it, and "Cancel transfer" and
      * "Proceed anyway" scroll with the content instead of being pinned below it.
      */
@@ -220,7 +220,7 @@ class FraudWarningContentTests : FraudWarningTestBase() {
     }
 
     /**
-     * PP-4008: the QR-vs-printed warning in German — title, description, "Wie schütze ich mich?"
+     * The QR-vs-printed warning in German — title, description, "Wie schütze ich mich?"
      * folded, the list title, both labels, both IBANs and both buttons.
      */
     @Test
@@ -242,7 +242,7 @@ class FraudWarningContentTests : FraudWarningTestBase() {
     }
 
     /**
-     * PP-4010: the country warning in German — the sender line and the hint with German country
+     * The country warning in German — the sender line and the hint with German country
      * names — and tapping "Wie schütze ich mich?" shows the German protection text.
      */
     @Test
@@ -265,7 +265,7 @@ class FraudWarningContentTests : FraudWarningTestBase() {
         assertProtectionOpensIn(german)
     }
 
-    /** PP-4012: the combined warning in German — the sender card, both IBANs and their hints. */
+    /** The combined warning in German — the sender card, both IBANs and their hints. */
     @Test
     @AppLocale(AppLocaleRule.GERMAN)
     fun test11_german_combinedWarningContent() {
@@ -287,7 +287,7 @@ class FraudWarningContentTests : FraudWarningTestBase() {
     }
 
     /**
-     * PP-4019: the drop-down of [test6_protectionRowExpandsAndCollapses] in German, including the
+     * The drop-down of [test6_protectionRowExpandsAndCollapses] in German, including the
      * check that both buttons scroll with the content.
      */
     @Test
@@ -297,7 +297,7 @@ class FraudWarningContentTests : FraudWarningTestBase() {
     }
 
     /**
-     * The drop-down test of PP-4018 / PP-4019 on the QR-vs-printed warning in [locale]: the
+     * The drop-down test of TC-018 / TC-019 on the QR-vs-printed warning in [locale]: the
      * warning's texts in that language, then [assertProtectionDropDownIn].
      */
     private fun assertDropDownIn(locale: Locale) {

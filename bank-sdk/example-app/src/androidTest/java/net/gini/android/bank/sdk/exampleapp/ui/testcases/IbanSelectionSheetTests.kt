@@ -15,8 +15,8 @@ import org.junit.Test
 import net.gini.android.capture.R as CaptureR
 
 /**
- * The IBAN selection sheet that "Proceed anyway" opens on the fraud prevention warning
- * (PP-3970), driven by [net.gini.android.bank.sdk.exampleapp.uitestsupport.UiTestMockBackend].
+ * The IBAN selection sheet that "Proceed anyway" opens on the fraud prevention warning,
+ * driven by [net.gini.android.bank.sdk.exampleapp.uitestsupport.UiTestMockBackend].
  * Portrait, light mode.
  *
  * Xray test cases covered:
@@ -24,25 +24,25 @@ import net.gini.android.capture.R as CaptureR
  * | Xray       | What                                                   | Test |
  * |------------|--------------------------------------------------------|------|
  * | TC-026/027 | sheet content, QR-vs-printed                           | [test1_selectionContentQrVsPrinted] |
- * | PP-4026    | English content, combined; none preselected            | [test2_selectionContentCombined] |
+ * | TC-027     | English content, combined; none preselected            | [test2_selectionContentCombined] |
  * | TC-028     | back closes only the sheet, the warning stays          | [test3_backClosesOnlyTheSelection] |
- * | PP-4029    | "Continue" unchosen: error, rows marked invalid        | [test4_continueWithoutSelectionShowsError] |
+ * | TC-029     | "Continue" unchosen: error, rows marked invalid        | [test4_continueWithoutSelectionShowsError] |
  * | TC-030     | QR code IBAN chosen: iban = QR code IBAN, bic kept     | [test5_selectQrIbanKeepsBic] |
  * | TC-031     | printed IBAN chosen: iban = printed IBAN, bic empty    | [test6_selectPrintedIbanClearsBic] |
- * | PP-4027    | sheet content in German, combined; no IBAN preselected | [test7_german_selectionContentCombined] |
- * | PP-4028    | the back gesture closes only the sheet                 | [test8_backGestureClosesOnlyTheSelection] |
- * | PP-4028    | a swipe down closes only the sheet                     | [test9_swipeDownClosesOnlyTheSelection] |
+ * | German     | sheet content in German, combined; no IBAN preselected | [test7_german_selectionContentCombined] |
+ * | TC-028     | the back gesture closes only the sheet                 | [test8_backGestureClosesOnlyTheSelection] |
+ * | TC-028     | a swipe down closes only the sheet                     | [test9_swipeDownClosesOnlyTheSelection] |
  *
- * PP-4026, PP-4028 and PP-4029 are the Xray keys of TC-027, TC-028 and TC-029, so
- * [test3_backClosesOnlyTheSelection] is the back-key part of PP-4028.
- * The landscape + dark counterparts of PP-4026 and PP-4027 are in [FraudWarningLandscapeTests].
+ * [test3_backClosesOnlyTheSelection] is the back-key part of TC-028.
+ * The landscape + dark counterparts of [test2_selectionContentCombined] and
+ * [test7_german_selectionContentCombined] are in [FraudWarningLandscapeTests].
  *
  * What the choice does comes from `ChosenIbanExtractions.apply`: the QR code IBAN equals the
  * backend's `iban`, so the extractions are handed on unchanged; any other IBAN replaces `iban`
  * and removes `bic`, which belongs to the backend's IBAN. The example app re-adds a missing
  * `bic` as an empty row, so "bic empty" is checked as an empty value.
  *
- * ## Gestures (PP-4028)
+ * ## Gestures
  *
  * The back gesture is an edge swipe from the left edge at mid-height. It is the system back
  * gesture only with gesture navigation, so [test8_backGestureClosesOnlyTheSelection] is skipped on
@@ -78,7 +78,7 @@ class IbanSelectionSheetTests : FraudWarningTestBase() {
     }
 
     /**
-     * PP-4026 (TC-027), in English: in the combined case each IBAN also carries its country hint,
+     * TC-027, in English: in the combined case each IBAN also carries its country hint,
      * and no IBAN is chosen when the sheet opens.
      */
     @Test
@@ -118,7 +118,7 @@ class IbanSelectionSheetTests : FraudWarningTestBase() {
     }
 
     /**
-     * PP-4029 (TC-029): "Continue" with no IBAN chosen shows the error and keeps the sheet open,
+     * TC-029: "Continue" with no IBAN chosen shows the error and keeps the sheet open,
      * and every IBAN row is marked invalid with the error message — the accessible counterpart of
      * the red rows (`semantics { error(...) }` → `isContentInvalid` / `error`). The rows are not
      * marked before "Continue".
@@ -183,7 +183,7 @@ class IbanSelectionSheetTests : FraudWarningTestBase() {
     }
 
     /**
-     * PP-4027: the combined selection in German — title, labels, both IBANs with their German
+     * The combined selection in German — title, labels, both IBANs with their German
      * country hints, footnote and "Weiter" — with no IBAN chosen when the sheet opens.
      */
     @Test
@@ -205,7 +205,7 @@ class IbanSelectionSheetTests : FraudWarningTestBase() {
     }
 
     /**
-     * PP-4028 (TC-028): the system back gesture — an edge swipe from the left at mid-height —
+     * TC-028: the system back gesture — an edge swipe from the left at mid-height —
      * closes the selection and returns to the warning, which stays open. Skipped with button
      * navigation (see the class KDoc).
      */
@@ -220,7 +220,7 @@ class IbanSelectionSheetTests : FraudWarningTestBase() {
     }
 
     /**
-     * PP-4028 (TC-028): a swipe down on the sheet, from its drag handle, closes the selection and
+     * TC-028: a swipe down on the sheet, from its drag handle, closes the selection and
      * returns to the warning, which stays open. Skipped on a tablet (see the class KDoc).
      */
     @Test

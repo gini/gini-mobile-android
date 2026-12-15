@@ -111,7 +111,7 @@ class IbanSelectionScreen {
         device.pressBack()
     }
 
-    // ── Additions for PP-4163 ───────────────────────────────────────────────────────────────────
+    // ── Additions for the Fraud UI tests ────────────────────────────────────────────────────────
 
     /**
      * The radio state of one IBAN row as the accessibility tree reports it. A row is

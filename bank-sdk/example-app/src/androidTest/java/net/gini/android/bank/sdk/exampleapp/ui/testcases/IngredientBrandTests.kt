@@ -13,7 +13,7 @@ import org.junit.Assert.fail
 import org.junit.Test
 
 /**
- * The Gini ingredient brand on the Analysis screen (epic PP-2568, UI tests PP-3478): the
+ * The Gini ingredient brand on the Analysis screen: the
  * "Powered by Gini" badge and the Gini loading indicator, switched by the backend
  * `/configurations` field `ingredientBrandScreens`.
  *
@@ -27,8 +27,8 @@ import org.junit.Test
  *   for the whole analysis.
  * - Image uploads show tips, which take the badge's place at the bottom of the screen.
  *
- * The rows match the manual Test Set PP-3740. Visual checks (dark mode, 200% font, the animation
- * itself, TalkBack reading order) stay manual — see specs/PP-3478-feature.md.
+ * The rows match the manual Xray Test Set. Visual checks (dark mode, 200% font, the animation
+ * itself, TalkBack reading order) stay manual — see specs/ui-test-xray-map.md.
  */
 class IngredientBrandTests : WarningBottomSheetTestBase() {
 

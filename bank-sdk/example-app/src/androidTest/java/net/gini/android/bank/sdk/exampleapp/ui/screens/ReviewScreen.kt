@@ -17,7 +17,7 @@ import org.hamcrest.Matchers.allOf
 
 class ReviewScreen {
     fun assertReviewTitleIsDisplayed(): ReviewScreen {
-        // By resource, not by "Review": the title follows the app's language (PP-3877).
+        // By resource, not by "Review": the title follows the app's language.
         onView(withText(net.gini.android.capture.R.string.gc_title_review)).check(matches(isDisplayed()))
         return this
     }

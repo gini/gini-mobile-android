@@ -12,16 +12,16 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * The date edge cases of the Xray folder "QAlity imported test cases / Skonto + RA" (PP-3916),
+ * The date edge cases of the Xray folder "QAlity imported test cases / Skonto + RA",
  * driven by [net.gini.android.bank.sdk.exampleapp.uitestsupport.UiTestMockBackend]. The other
  * five cases of the folder run against the real API in [SkontoReturnAssistantTests].
  *
- * | Xray    | Case                                | Test |
- * |---------|-------------------------------------|------|
- * | PP-2810 | Edge case: cash only                | [test1_cashOnlySkonto] |
- * | PP-2811 | Edge case: expires today            | [test2_skontoExpiresToday] |
- * | PP-2812 | Edge case: expired                  | [test3_expiredSkonto] |
- * | PP-2813 | Edge case: cash only, expires today | [test4_cashOnlySkontoExpiringToday] |
+ * | Case                                | Test |
+ * |-------------------------------------|------|
+ * | Edge case: cash only                | [test1_cashOnlySkonto] |
+ * | Edge case: expires today            | [test2_skontoExpiresToday] |
+ * | Edge case: expired                  | [test3_expiredSkonto] |
+ * | Edge case: cash only, expires today | [test4_cashOnlySkontoExpiringToday] |
  *
  * ## Why the mock
  *
@@ -32,12 +32,12 @@ import org.junit.Test
  *
  * ## Android differs from Xray in three cases
  *
- * These tests assert what Android does today (decided in specs/PP-3916-feature.md):
- * - Cash only (PP-2810) and cash today (PP-2813): the Skonto switch starts **off**
+ * These tests assert what Android does today (decided in the feature spec in the specs folder):
+ * - Cash only and cash today: the Skonto switch starts **off**
  *   (`GetSkontoDefaultSelectionStateUseCase`), so the Edit button is disabled. Xray expects both
  *   enabled.
- * - Expired (PP-2812): the switch is **off but still tappable**. Xray calls it "disabled".
- * - Cash today (PP-2813): the row shows the normal text, because `SkontoInfoBannerTextFactory`
+ * - Expired: the switch is **off but still tappable**. Xray calls it "disabled".
+ * - Cash today: the row shows the normal text, because `SkontoInfoBannerTextFactory`
  *   has no `PayByCashToday` branch. Xray expects the "pay in cash today" text.
  *
  * Every expected text is resolved from the SDK's `R.string` with the values the mock serves.
@@ -45,7 +45,7 @@ import org.junit.Test
 class SkontoReturnAssistantMockBackendTests : WarningBottomSheetTestBase() {
 
     /**
-     * PP-2810: cash-only Skonto. Android starts the switch **off** and disables Edit, where Xray
+     * Cash-only Skonto. Android starts the switch **off** and disables Edit, where Xray
      * expects both enabled — see the class KDoc. Change these assertions if the SDK changes.
      */
     @Test
@@ -68,7 +68,7 @@ class SkontoReturnAssistantMockBackendTests : WarningBottomSheetTestBase() {
         assertEditButtonDisabled()
     }
 
-    /** PP-2811: the discount expires today. Matches Xray. */
+    /** The discount expires today. Matches Xray. */
     @Test
     fun test2_skontoExpiresToday() {
         assumeNotCloseToMidnight()
@@ -89,7 +89,7 @@ class SkontoReturnAssistantMockBackendTests : WarningBottomSheetTestBase() {
     }
 
     /**
-     * PP-2812: the discount expired yesterday. Android shows the switch off but still tappable,
+     * The discount expired yesterday. Android shows the switch off but still tappable,
      * where Xray says "disabled" — see the class KDoc.
      */
     @Test
@@ -112,7 +112,7 @@ class SkontoReturnAssistantMockBackendTests : WarningBottomSheetTestBase() {
     }
 
     /**
-     * PP-2813: cash only, due today. Android starts the switch off, disables Edit, and shows the
+     * Cash only, due today. Android starts the switch off, disables Edit, and shows the
      * **normal** text, because `SkontoInfoBannerTextFactory` has no `PayByCashToday` branch. Xray
      * expects `gbs_skonto_section_discount_info_banner_pay_cash_today_message`; switch the
      * expected text to it when the SDK is fixed.

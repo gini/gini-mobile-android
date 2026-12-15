@@ -33,11 +33,11 @@ import java.util.Properties
  *
  * Runs on [DigitalInvoiceFixtures.RA_ASSET]; every case edits the first line item.
  *
- * | Xray | Case | Test |
- * |---|---|---|
- * | PP-2850 | + tapped 5× raises the quantity by 5 | [test4_increaseQuantityByTappingPlus] |
- * | PP-2851 | quantity 0 is not accepted, minimum is 1 | [test6_verifyThatMinimumQuantityIs1] |
- * | PP-2853 | closing the sheet discards changes | [test8_clickCancelButtonAndVerifyItemDetailsRemainUnchanged] |
+ * | Case | Test |
+ * |---|---|
+ * | + tapped 5× raises the quantity by 5 | [test4_increaseQuantityByTappingPlus] |
+ * | quantity 0 is not accepted, minimum is 1 | [test6_verifyThatMinimumQuantityIs1] |
+ * | closing the sheet discards changes | [test8_clickCancelButtonAndVerifyItemDetailsRemainUnchanged] |
  */
 class DigitalInvoiceEditButtonTests {
     @get:Rule(order = Int.MIN_VALUE)
@@ -184,7 +184,7 @@ class DigitalInvoiceEditButtonTests {
     }
 
     /**
-     * PP-2850: tapping + five times raises the quantity by five.
+     * Tapping + five times raises the quantity by five.
      *
      * Reads the first row's quantity first (the fixture prints 1), taps + exactly five times,
      * and checks both the sheet's field and, after saving, the row ("6x …"). The previous
@@ -280,7 +280,7 @@ class DigitalInvoiceEditButtonTests {
     }
 
     /**
-     * PP-2851: the quantity cannot go below 1.
+     * The quantity cannot go below 1.
      *
      * Types 0 into the quantity field; the sheet must put 1 back, and the row must read "1x …"
      * after saving. Replaces `assertNotEquals(1, Boolean)`, which compared an Int with a
@@ -358,7 +358,7 @@ class DigitalInvoiceEditButtonTests {
     }
 
     /**
-     * PP-2853: changes made in the edit sheet are discarded when it is closed.
+     * Changes made in the edit sheet are discarded when it is closed.
      *
      * Reads the first row's name and quantity, opens Edit, raises the quantity by one and
      * replaces the name, then closes the sheet with its close button. The row must still show
@@ -503,7 +503,7 @@ class DigitalInvoiceEditButtonTests {
         /** `LineItemDetailsScreenPresenter`'s `MIN_QUANTITY`, which is internal to the SDK. */
         const val MIN_QUANTITY = 1
 
-        /** The name typed into the sheet before it is closed without saving (PP-2853). */
+        /** The name typed into the sheet before it is closed without saving. */
         const val CHANGED_NAME = "Changed by test"
     }
 }

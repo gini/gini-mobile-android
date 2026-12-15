@@ -28,9 +28,8 @@ import java.util.Properties
 /**
  * Test class for Review screen.
  *
- * PP-4163 added assertions for the Xray Review cases: zoom preview and zoom level (PP-2881,
- * test2), return to the app on cancel (PP-2883, test4) and a second page added from the camera
- * screen (PP-2885, test6).
+ * Includes assertions for the Xray Review cases: zoom preview and zoom level (test2), return to
+ * the app on cancel (test4) and a second page added from the camera screen (test6).
  */
 class ReviewScreenTests {
     @get:Rule
@@ -77,7 +76,7 @@ class ReviewScreenTests {
         imageUploader.copyImageToDownloads(getApplicationContext(), "test_image.jpeg")
     }
 
-    /** PP-2967 — photo upload formats: JPEG imported via Files → Photos reaches the Review screen. */
+    /** Photo upload formats: JPEG imported via Files → Photos reaches the Review screen. */
     @Test
     fun test1_reviewUploadedInvoice() {
         mainScreen.clickPhotoPaymentButton()
@@ -91,7 +90,7 @@ class ReviewScreenTests {
     }
 
     /**
-     * PP-2881 — tapping the uploaded page shows it full screen, and a pinch-out there zooms the
+     * Tapping the uploaded page shows it full screen, and a pinch-out there zooms the
      * invoice.
      *
      * The tap opens `ZoomInPreviewFragment`, which is asserted by its own views. The pinch goes
@@ -123,7 +122,7 @@ class ReviewScreenTests {
         reviewScreen.assertReviewTitleIsDisplayed()
     }
 
-    /** PP-2883 — cancelling the uploaded invoice on the Review screen returns to the app. */
+    /** Cancelling the uploaded invoice on the Review screen returns to the app. */
     @Test
     fun test4_cancelUploadedInvoice() {
         test1_reviewUploadedInvoice()
@@ -142,7 +141,7 @@ class ReviewScreenTests {
     }
 
     /**
-     * PP-2885 — "+" on the Review screen goes back to the camera, and a page added there is
+     * "+" on the Review screen goes back to the camera, and a page added there is
      * appended to the same document: the Review screen then holds two pages.
      *
      * The second page is imported through Files → Photos rather than shot with the camera:

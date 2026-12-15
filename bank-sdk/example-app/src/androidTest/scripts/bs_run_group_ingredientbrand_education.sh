@@ -1,7 +1,7 @@
 #!/bin/bash
 set -e
 #
-# Ingredient brand during the invoice education (PP-3478) and the QR education itself (PP-4163)
+# Ingredient brand during the invoice education and the QR education itself
 # — runs with animations ON.
 #
 #   IngredientBrandLandscapeEducationTests  the same with the device turned to landscape on the
@@ -10,8 +10,8 @@ set -e
 #                                   (UiTestMockBackend) with the education flag on. Takes photos
 #                                   with the camera (the device rack is fine — the mock ignores
 #                                   the image), because only a camera photo triggers the invoice
-#                                   education. Xray: PP-1578 (test1, test2 — animated dots, no
-#                                   tips), PP-3125 (test5 — intro, then the upload message).
+#                                   education. Xray: test1, test2 (animated dots, no
+#                                   tips), test5 (intro, then the upload message).
 #
 # Why a separate shard: the education message is a Compose animation (1.5 s intro + 3 s
 # message). With BrowserStack's disableAnimations it ends at once and the tests never see it

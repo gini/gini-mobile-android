@@ -20,7 +20,7 @@ import org.junit.Assume
 import net.gini.android.capture.R as CaptureR
 
 /**
- * Shared scaffolding for the fraud prevention warning tests (PP-3970): the page objects and the
+ * Shared scaffolding for the fraud prevention warning tests: the page objects and the
  * mock-backend flow. Every test runs against
  * [net.gini.android.bank.sdk.exampleapp.uitestsupport.UiTestMockBackend], because the warning
  * needs a `fraudSignals` compound extraction and the `fraudSignalsEnabled` client flag, and no
@@ -33,7 +33,7 @@ import net.gini.android.capture.R as CaptureR
  * Rules, setup and teardown (including `UiTestMockBackend.disarm()`) come from
  * [WarningBottomSheetTestBase].
  *
- * The assertions shared by several classes (PP-4163) live here too: the language precondition
+ * The assertions shared by several classes live here too: the language precondition
  * of a test with `@AppLocale`, the drop-down, the buttons-scroll check, the radio state of the
  * IBAN rows, and the gesture-navigation precondition.
  */
@@ -94,7 +94,7 @@ abstract class FraudWarningTestBase : WarningBottomSheetTestBase() {
     ): Map<String, String>? =
         awaitNotNull(timeoutMs) { UiTestMockBackend.lastFeedbackExtractionValues }
 
-    // ── Language (PP-4163) ──────────────────────────────────────────────────────────────────────
+    // ── Language ────────────────────────────────────────────────────────────────────────────────
     //
     // A test that pins its language with @AppLocale names the language it expects itself, with
     // [english] or [german], instead of reading it back from the rule. So a German test whose
@@ -189,7 +189,7 @@ abstract class FraudWarningTestBase : WarningBottomSheetTestBase() {
         CaptureR.string.gc_fraud_select_iban_error
     )
 
-    // ── Shared assertions (PP-4163) ─────────────────────────────────────────────────────────────
+    // ── Shared assertions ───────────────────────────────────────────────────────────────────────
 
     /** The protection text in [locale] is collapsed: nowhere in the warning, even when scrolled. */
     protected fun assertProtectionCollapsedIn(locale: Locale) {
@@ -201,7 +201,7 @@ abstract class FraudWarningTestBase : WarningBottomSheetTestBase() {
 
     /**
      * "Cancel transfer" and "Proceed anyway" in [locale] scroll with the warning's content and are
-     * not a footer pinned below it (PP-4018, PP-4019). Call it with the protection text expanded,
+     * not a footer pinned below it. Call it with the protection text expanded,
      * so the content is long enough to scroll.
      */
     protected fun assertButtonsScrollWithContent(locale: Locale) {
@@ -214,8 +214,8 @@ abstract class FraudWarningTestBase : WarningBottomSheetTestBase() {
 
     /**
      * The open selection shows every text of [expected] (top to bottom, see
-     * [IbanSelectionScreen.expectedTexts]) and none of the rows of [ibans] is chosen (PP-4026,
-     * PP-4027). One walk down the sheet, so it also holds where the sheet is taller than its
+     * [IbanSelectionScreen.expectedTexts]) and none of the rows of [ibans] is chosen.
+     * One walk down the sheet, so it also holds where the sheet is taller than its
      * window (landscape) and a second walk could not reach the top rows again.
      */
     protected fun assertSelectionTextsAndNoPreselection(
@@ -249,7 +249,7 @@ abstract class FraudWarningTestBase : WarningBottomSheetTestBase() {
     }
 
     /**
-     * The protection drop-down of the open warning in [locale] (PP-4018, PP-4019): collapsed at
+     * The protection drop-down of the open warning in [locale]: collapsed at
      * first, open on a tap — with both buttons inside the scrolling content, checked while the
      * content is longest — and closed on the next tap. The text is looked for by scrolling, so
      * this holds in portrait and in landscape.
@@ -268,7 +268,7 @@ abstract class FraudWarningTestBase : WarningBottomSheetTestBase() {
 
     /**
      * Every row of [ibans] (unformatted, top to bottom) of the open selection sheet can be
-     * chosen (PP-4032): after tapping a row, it is checked and every other row is not.
+     * chosen: after tapping a row, it is checked and every other row is not.
      */
     protected fun assertEachIbanCanBeSelected(ibans: List<String>) {
         ibans.forEach { chosen ->
@@ -294,7 +294,7 @@ abstract class FraudWarningTestBase : WarningBottomSheetTestBase() {
 
     /**
      * Skips the test on a device without gesture navigation, where an edge swipe is not the
-     * system back gesture (PP-4017, PP-4028). The back key is tested on every device.
+     * system back gesture. The back key is tested on every device.
      */
     protected fun assumeGestureNavigation() {
         Assume.assumeTrue(

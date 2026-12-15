@@ -6,7 +6,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * When the fraud prevention warning must NOT appear (PP-3970), driven by
+ * When the fraud prevention warning must NOT appear, driven by
  * [net.gini.android.bank.sdk.exampleapp.uitestsupport.UiTestMockBackend].
  *
  * Xray test cases covered:
@@ -16,7 +16,7 @@ import org.junit.Test
  * | TC-002/003 | `fraudSignalsEnabled` off + fraud payload         | [test1_noWarningWhenFlagIsOff] |
  * | TC-004     | an unknown `signalCode` is ignored                | [test2_noWarningForUnknownSignalCode] |
  * | TC-038     | no `fraudSignals` in the result                   | [test3_noWarningWhenFraudSignalsAreMissing] |
- * | PP-4006 (TC-006) | an ordinary invoice with the flag on, extractions filled | [test4_noWarningForOrdinaryInvoiceWithFlagOn] |
+ * | TC-006     | an ordinary invoice with the flag on, extractions filled | [test4_noWarningForOrdinaryInvoiceWithFlagOn] |
  * | TC-013     | the analysis fails                                | [test5_errorScreenAndNoWarningWhenAnalysisFails] |
  *
  * The gate under test is `FraudSignalsParser.parse`, which returns no signals when the client
@@ -57,7 +57,7 @@ class FraudSignalsFlagTests : FraudWarningTestBase() {
     }
 
     /**
-     * PP-4006 (TC-006): an ordinary invoice with the flag on goes straight to the extractions,
+     * TC-006: an ordinary invoice with the flag on goes straight to the extractions,
      * and the SDK hands every extraction of the invoice on: the mock's `INVOICE` result has
      * `iban`, `amountToPay`, `paymentRecipient` and `paymentPurpose`, and each must be filled.
      */

@@ -7,7 +7,7 @@ import org.junit.rules.ExternalResource
 
 /**
  * Light mode and portrait for the whole test — the counterpart of [LandscapeDarkModeRule] for the
- * Xray cases that name "portrait + light" as their setup (e.g. PP-3125).
+ * Xray cases that name "portrait + light" as their setup.
  *
  * Both are set before the app starts, so declare it so that it wraps the activity rule:
  *

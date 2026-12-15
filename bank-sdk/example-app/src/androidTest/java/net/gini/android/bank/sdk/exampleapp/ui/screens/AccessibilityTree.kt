@@ -5,7 +5,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 
 /**
  * Reads accessibility state that UiAutomator's `UiObject2` does not expose, straight from the
- * `AccessibilityNodeInfo` tree of every window on screen (PP-4029).
+ * `AccessibilityNodeInfo` tree of every window on screen.
  *
  * The IBAN selection sheet marks each row as invalid with `semantics { error(message) }` when
  * "Continue" is tapped without a choice. Compose reports that as

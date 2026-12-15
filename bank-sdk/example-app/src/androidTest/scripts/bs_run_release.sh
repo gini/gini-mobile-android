@@ -190,7 +190,7 @@ run_group "import" \
   ErrorScreenTests \
   OpenWithTest
 
-# No Result screen (PP-3920). NoResultsMockBackendTests#test6..test8 auto-skip on
+# No Result screen. NoResultsMockBackendTests#test6..test8 auto-skip on
 # BrowserStack (they need a real QR code in front of the camera); they still run locally.
 run_group "noresults" \
   NoResultsTests \

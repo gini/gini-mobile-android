@@ -52,7 +52,7 @@ class FileImportErrorDialogTests {
         IdlingRegistry.getInstance().register(idlingResource)
     }
 
-    /** PP-2906 (Error & No result screens) and TC-024 / PP-3439 (smoke) — password-protected PDF. */
+    /** Error & No result screens case and TC-024 (smoke) — password-protected PDF. */
     @Test
     fun test1_importPasswordProtectedFileAndVerifyErrorDialogIsDisplayed() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
@@ -72,7 +72,7 @@ class FileImportErrorDialogTests {
     }
 
     /**
-     * TC-025 / PP-3440 — trying to choose more than ten pictures is refused, and the user is
+     * TC-025 — trying to choose more than ten pictures is refused, and the user is
      * told the limit is ten.
      *
      * Both halves of the case's expected result — *"the pop-up with alert is displayed,
@@ -127,7 +127,7 @@ class FileImportErrorDialogTests {
         )
     }
 
-    /** PP-2909 — too many pages. The Xray case says 3; the Android limit is 10. */
+    /** Too many pages. The Xray case says 3; the Android limit is 10. */
     @Test
     fun test2_importTooManyPagesFileAndVerifyErrorDialogIsDisplayed() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
@@ -147,7 +147,7 @@ class FileImportErrorDialogTests {
     }
 
     /**
-     * PP-2908 — a PDF over the 10 MB limit is refused with the "too large" dialog.
+     * A PDF over the 10 MB limit is refused with the "too large" dialog.
      *
      * The file is generated on the device (see [PdfUploader.writeLargePdfToDownloads]), so it
      * needs the MediaStore Downloads API from Android 10. The dialog has no body text

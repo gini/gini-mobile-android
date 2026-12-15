@@ -83,7 +83,7 @@ internal object FraudTexts {
     fun ibanCountry(iban: String): String =
         iban.filterNot { it.isWhitespace() }.take(COUNTRY_CODE_LENGTH).uppercase()
 
-    // ── Texts in a given language (PP-4163) ────────────────────────────────────────────────────
+    // ── Texts in a given language ──────────────────────────────────────────────────────────────
     //
     // The helpers above read the app context, so they follow the language the app runs in. The
     // ones below read capture-sdk's resources in a configuration that holds only [locale], as

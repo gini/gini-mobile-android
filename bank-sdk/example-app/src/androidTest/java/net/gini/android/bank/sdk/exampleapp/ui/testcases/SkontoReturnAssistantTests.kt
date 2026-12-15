@@ -18,21 +18,21 @@ import java.math.BigDecimal
 /**
  * The Return Assistant (digital invoice) screen for an invoice that also carries a Skonto
  * discount, against the **real** Gini API — the Xray folder "QAlity imported test cases /
- * Skonto + RA" (PP-3916).
+ * Skonto + RA".
  *
- * | Xray    | Case                              | Test |
- * |---------|-----------------------------------|------|
- * | PP-2807 | RA screen, active Skonto          | [test1_activeSkontoRowOnReturnAssistantScreen] |
- * | PP-2785 | RA on → no standalone Skonto      | [test1_activeSkontoRowOnReturnAssistantScreen] |
- * | PP-2808 | RA screen, Skonto switched off    | [test2_disabledSkontoRowAfterSwitchingOff] |
- * | PP-2809 | Skonto screen opened from RA      | [test3_skontoScreenOpenedFromReturnAssistant] |
- * | PP-2814 | Config: Skonto off                | [test4_skontoOffHidesSkontoOnReturnAssistantScreen] |
- * | PP-2815 | Config: Skonto and RA off         | [test5_skontoAndReturnAssistantOffOpensExtractionScreen] |
+ * | Case                              | Test |
+ * |-----------------------------------|------|
+ * | RA screen, active Skonto          | [test1_activeSkontoRowOnReturnAssistantScreen] |
+ * | RA on → no standalone Skonto      | [test1_activeSkontoRowOnReturnAssistantScreen] |
+ * | RA screen, Skonto switched off    | [test2_disabledSkontoRowAfterSwitchingOff] |
+ * | Skonto screen opened from RA      | [test3_skontoScreenOpenedFromReturnAssistant] |
+ * | Config: Skonto off                | [test4_skontoOffHidesSkontoOnReturnAssistantScreen] |
+ * | Config: Skonto and RA off         | [test5_skontoAndReturnAssistantOffOpensExtractionScreen] |
  *
- * The date edge cases (PP-2810 – PP-2813) need a due date relative to today, which no committed
+ * The date edge cases need a due date relative to today, which no committed
  * document can hold, so they run against the mock in [SkontoReturnAssistantMockBackendTests].
  *
- * **PP-2785, Android vs. Xray.** Xray says the standalone Skonto screen is never shown while the
+ * **No standalone Skonto screen, Android vs. Xray.** Xray says the standalone Skonto screen is never shown while the
  * Return Assistant is on. On Android that holds only when the invoice also extracts line items:
  * with Skonto alone, the flow still routes to the standalone Skonto screen. So it is asserted on
  * this fixture, which extracts both — the RA screen opens and the Skonto screen does not.
@@ -55,9 +55,9 @@ class SkontoReturnAssistantTests : SmokeJourneyTestBase() {
         UiDevice.getInstance(InstrumentationRegistry.getInstrumentation())
 
     /**
-     * PP-2807: the Skonto row and the footer while the discount is active.
+     * The Skonto row and the footer while the discount is active.
      *
-     * PP-2785: with the Return Assistant on, the standalone Skonto screen is not shown — the RA
+     * With the Return Assistant on, the standalone Skonto screen is not shown — the RA
      * screen is. Checked without waiting: [openReturnAssistant] has already waited for the RA
      * screen, so a Skonto screen would be up by now, and a waiting check would only spend its
      * timeout on the expected answer.
@@ -67,7 +67,7 @@ class SkontoReturnAssistantTests : SmokeJourneyTestBase() {
         openReturnAssistant()
 
         assertFalse(
-            "The standalone Skonto screen must not show while the Return Assistant is on (PP-2785). " +
+            "The standalone Skonto screen must not show while the Return Assistant is on. " +
                 skontoScreen.describeVisibleText(),
             skontoScreen.isScreenDisplayedNow()
         )
@@ -102,7 +102,7 @@ class SkontoReturnAssistantTests : SmokeJourneyTestBase() {
         )
     }
 
-    /** PP-2808: switching the discount off on the RA screen. */
+    /** Switching the discount off on the RA screen. */
     @Test
     fun test2_disabledSkontoRowAfterSwitchingOff() {
         openReturnAssistant()
@@ -130,7 +130,7 @@ class SkontoReturnAssistantTests : SmokeJourneyTestBase() {
         )
     }
 
-    /** PP-2809: the Skonto screen opened with the Skonto row's Edit button. */
+    /** The Skonto screen opened with the Skonto row's Edit button. */
     @Test
     fun test3_skontoScreenOpenedFromReturnAssistant() {
         openReturnAssistant()
@@ -161,7 +161,7 @@ class SkontoReturnAssistantTests : SmokeJourneyTestBase() {
         )
     }
 
-    /** PP-2814: Skonto off in the configuration hides the Skonto part, in both orientations. */
+    /** Skonto off in the configuration hides the Skonto part, in both orientations. */
     @Test
     fun test4_skontoOffHidesSkontoOnReturnAssistantScreen() {
         openReturnAssistant(skontoEnabled = false)
@@ -171,7 +171,7 @@ class SkontoReturnAssistantTests : SmokeJourneyTestBase() {
     }
 
     /**
-     * PP-2815: Skonto and Return Assistant off in the configuration skip the RA screen and open
+     * Skonto and Return Assistant off in the configuration skip the RA screen and open
      * the extraction screen, in both orientations.
      */
     @Test

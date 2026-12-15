@@ -181,7 +181,7 @@ class DigitalInvoiceEditButton {
      * Taps the edit sheet's + button exactly [times] times.
      *
      * [clickPlusToIncreaseQuantity] taps one time fewer than it is given (its loop is
-     * `1 until increaseTimes`) and other tests rely on that, so it is left alone. PP-2850 asks
+     * `1 until increaseTimes`) and other tests rely on that, so it is left alone. The Xray case asks
      * for exactly five taps, which is what this one does.
      */
     fun clickPlusToIncreaseQuantityExactly(times: Int) {
@@ -233,7 +233,7 @@ class DigitalInvoiceEditButton {
     /**
      * Whether a line-item row containing [text] appears within [timeoutMs].
      *
-     * For a negative check after Close (PP-2853): a row read straight after the sheet closes
+     * For a negative check after Close: a row read straight after the sheet closes
      * can still be the outgoing ViewHolder of a `DiffUtil` change animation, so "the row still
      * reads the old text" alone proves nothing. Waiting for the *discarded* text and seeing it
      * never arrive does.

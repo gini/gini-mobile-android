@@ -4,7 +4,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.UiDevice
 
 /**
- * The system back gesture, for the fraud warning and IBAN selection tests (PP-4017, PP-4028).
+ * The system back gesture, for the fraud warning and IBAN selection tests.
  *
  * The back gesture is an edge swipe: a swipe from the left edge of the screen towards the middle.
  * It is a system back gesture only with gesture navigation. With three-button navigation the same

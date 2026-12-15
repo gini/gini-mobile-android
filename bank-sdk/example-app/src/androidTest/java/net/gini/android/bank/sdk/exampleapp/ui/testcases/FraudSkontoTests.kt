@@ -20,7 +20,7 @@ import org.junit.Before
 import org.junit.Test
 
 /**
- * The fraud prevention warning on a Skonto invoice opened with "Open with" (PP-3970), driven by
+ * The fraud prevention warning on a Skonto invoice opened with "Open with", driven by
  * [net.gini.android.bank.sdk.exampleapp.uitestsupport.UiTestMockBackend]: the `*_WITH_SKONTO`
  * scenarios serve the fraud signals together with a claimable `skontoDiscounts` extraction.
  *

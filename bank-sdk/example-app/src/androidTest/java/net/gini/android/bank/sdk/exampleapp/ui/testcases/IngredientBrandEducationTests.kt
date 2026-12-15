@@ -12,18 +12,19 @@ import org.junit.Rule
 import org.junit.Test
 
 /**
- * The Gini ingredient brand while the invoice education is shown on the Analysis screen (epic
- * PP-2568, UI tests PP-3478), and the education itself (QR Education, PP-4163).
+ * The Gini ingredient brand while the invoice education is shown on the Analysis screen, and the
+ * education itself (QR Education).
  *
  * Xray cases:
- * - PP-1578 — education shown with the animated "analyzing" dots, no tips:
+ * - Education shown with the animated "analyzing" dots, no tips:
  *   [test1_photo_brandOn_educationShowsBadgeWithoutIndicator],
  *   [test2_photo_brandOff_educationShowsNoBadgeNoIndicator].
- * - PP-3125 — portrait + light: the intro first, then "You can upload PDFs, images, or GIFs":
+ * - Portrait + light: the intro first, then "You can upload PDFs, images, or GIFs":
  *   [test5_photo_portraitLight_introThenUploadMessage].
  *
- * Every test runs in light mode and portrait ([LightPortraitModeRule]): PP-3125 names that setup,
- * and the dots check of PP-1578 compares screenshots, which is only meaningful on a fixed screen.
+ * Every test runs in light mode and portrait ([LightPortraitModeRule]): the portrait + light case
+ * names that setup, and the dots check of the "analyzing" case compares screenshots, which is only
+ * meaningful on a fixed screen.
  *
  * The Gini loading indicator only *replaces* the old loading indicator and follows its rules:
  * while the education message is shown there is no loading indicator at all, and after the
@@ -66,7 +67,7 @@ class IngredientBrandEducationTests : WarningBottomSheetTestBase() {
     /**
      * R6a, R22: during the education the badge is shown, but no indicator and no tip.
      *
-     * Xray PP-1578 (brand on): the education carries the "analyzing invoice" description and its
+     * Brand on: the education carries the "analyzing invoice" description and its
      * dots animate. The dots are checked first, while the 3 s message runs; the badge,
      * indicator and tip checks follow at the end of the education or just after it, where the
      * same rules hold.
@@ -87,7 +88,7 @@ class IngredientBrandEducationTests : WarningBottomSheetTestBase() {
     /**
      * R23: without the brand the education screen has no badge and no indicator either.
      *
-     * Xray PP-1578 (brand off): the education carries the "analyzing invoice" description and its
+     * Brand off: the education carries the "analyzing invoice" description and its
      * dots animate. The dots are checked first, while the 3 s message runs; the badge,
      * indicator and tip checks follow at the end of the education or just after it, where the
      * same rules hold.
@@ -168,7 +169,7 @@ class IngredientBrandEducationTests : WarningBottomSheetTestBase() {
     }
 
     /**
-     * Xray PP-3125: with the device in portrait and light mode, a photo shows the intro "In case
+     * With the device in portrait and light mode, a photo shows the intro "In case
      * you didn't know..." first and then "You can upload PDFs, images, or GIFs". The intro lasts
      * only 1.5 s, so the order is polled every 50 ms from the moment "Process" is clicked.
      */
@@ -191,7 +192,7 @@ class IngredientBrandEducationTests : WarningBottomSheetTestBase() {
     }
 
     /**
-     * PP-1578: the "analyzing" line under the education message. Its text is cleared from
+     * The "analyzing" line under the education message. Its text is cleared from
      * semantics; TalkBack gets it through the column's content description, and the dots are
      * checked on screenshots during the 3 s message.
      */

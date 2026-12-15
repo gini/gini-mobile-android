@@ -9,12 +9,12 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * The Gini ingredient brand switch itself (epic PP-2568, UI tests PP-3478): how the backend
+ * The Gini ingredient brand switch itself: how the backend
  * `ingredientBrandScreens` value is applied across SDK starts and when `/configurations` fails,
  * and that the brand stays off every screen other than the analysis step.
  *
- * These cover acceptance criteria the manual Test Set PP-3740 had no case for (see the PP-3476
- * review). Every test arms [net.gini.android.bank.sdk.exampleapp.uitestsupport.UiTestMockBackend];
+ * These cover acceptance criteria the manual Test Set had no case for. Every test arms
+ * [net.gini.android.bank.sdk.exampleapp.uitestsupport.UiTestMockBackend];
  * the app data is wiped before each test (`clearPackageData`), so two SDK starts inside one test
  * share the saved configuration, and two tests never do.
  */

@@ -9,7 +9,7 @@ import org.junit.Rule
 import org.junit.Test
 
 /**
- * The Credit Note warning in dark mode and landscape (PP-3877), against the real backend like
+ * The Credit Note warning in dark mode and landscape, against the real backend like
  * [CreditNoteWarningTests], whose tests run in light mode and portrait.
  *
  * One test for the other combination, not a full light/dark × portrait/landscape matrix: the
@@ -40,7 +40,7 @@ class CreditNoteLandscapeDarkTests : WarningBottomSheetTestBase() {
     }
 
     /**
-     * Xray: PP-2696 (dark, landscape; light + portrait is `CreditNoteWarningTests.test6`).
+     * Xray: dark, landscape; light + portrait is `CreditNoteWarningTests.test6`.
      *
      * The warning shows its credit note state in landscape, and "Proceed anyway" continues to
      * the extraction screen without an amount.

@@ -53,7 +53,7 @@ import java.time.LocalDate
  * reading it. That gap is what keeps [net.gini.android.bank.sdk.exampleapp.ui.testcases.DigitalInvoiceSkontoTests]
  * out of every BrowserStack script.
  *
- * Measured on 2026-11-25 (PP-3916): the API leaves out a Skonto whose deadline has passed.
+ * Measured on 2026-11-25: the API leaves out a Skonto whose deadline has passed.
  * [RA_PAST_ASSET] with only its invoice date moved to 2028 — [RA_VALID_2028_ASSET] — returns
  * both `lineItems` and `skontoDiscounts`. So the OTTO invoice's missing Skonto was its 2024
  * deadline, not the line items.
@@ -87,7 +87,7 @@ object SkontoFixtures {
 
     /**
      * Two line items **and** a claimable 3 % Skonto within 14 days: the Return Assistant with a
-     * Skonto row, against the real API (`SkontoReturnAssistantTests`, PP-3916).
+     * Skonto row, against the real API (`SkontoReturnAssistantTests`).
      *
      * It is [RA_PAST_ASSET] — the OTTO invoice, which extracts its line items — with the typed
      * invoice date moved from 15.08.2024 to 15.08.2028, so the Skonto deadline is 29.08.2028.
@@ -122,7 +122,7 @@ object SkontoFixtures {
     /**
      * The amount after Skonto printed on [VALID_ASSET]: [VALID_FULL_AMOUNT] less
      * [VALID_SKONTO_PERCENTAGE] %. It is what the final-amount field arrives with while the
-     * discount is on (PP-2756).
+     * discount is on.
      */
     const val VALID_SKONTO_AMOUNT = "485.00"
 

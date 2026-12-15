@@ -7,10 +7,10 @@ import org.junit.Test
 
 /**
  * The Xray smoke journeys that end on the extraction screen and had no equivalent in the
- * existing suites: PDF import (TC-004 / PP-3418), picture import (TC-003 / PP-3417) and
- * e-invoice PDF import (TC-016 / PP-3431).
+ * existing suites: PDF import (TC-004), picture import (TC-003) and
+ * e-invoice PDF import (TC-016).
  *
- * The third journey — capture-to-extraction (TC-002 / PP-3416) — is deliberately absent.
+ * The third journey — capture-to-extraction (TC-002) — is deliberately absent.
  * It needs a real invoice in front of the lens, and BrowserStack does not support camera
  * image injection for Espresso (a build requesting it is rejected outright), so on a device
  * the camera photographs the rack and analysis can only return no-results. The case stays
@@ -24,13 +24,13 @@ import org.junit.Test
  * instead of the plain extraction screen, and the assertion would fail for the wrong
  * reason. `GiniSmokeUITests.disableReturnAssistantAndSkonto` on iOS does the same thing.
  *
- * These map onto the manual smoke set in Xray (TC-001…TC-026, Jira PP-3415…PP-3442); each
+ * These map onto the manual smoke set in Xray (TC-001…TC-026); each
  * test's KDoc names the case it covers.
  */
 class SmokeJourneyTests : SmokeJourneyTestBase() {
 
     /**
-     * TC-004 / PP-3418 — a valid SEPA invoice PDF reaches the extraction screen with the
+     * TC-004 — a valid SEPA invoice PDF reaches the extraction screen with the
      * payment fields filled.
      */
     @Test
@@ -53,10 +53,10 @@ class SmokeJourneyTests : SmokeJourneyTestBase() {
     }
 
     /**
-     * TC-003 / PP-3417 — the same invoice as a picture: imported, processed from the review
+     * TC-003 — the same invoice as a picture: imported, processed from the review
      * screen, and analysed through to the extraction screen.
      *
-     * Also PP-2967 (photo upload formats) — the PNG format.
+     * Also the photo upload formats case — the PNG format.
      */
     @Test
     fun test2_uploadPictureShowsExtractions() {
@@ -78,7 +78,7 @@ class SmokeJourneyTests : SmokeJourneyTestBase() {
     }
 
     /**
-     * TC-016 / PP-3431 — a valid e-invoice PDF reaches the extraction screen with the payment
+     * TC-016 — a valid e-invoice PDF reaches the extraction screen with the payment
      * fields filled.
      *
      * **Real backend on purpose.** This is the one case where mocking the analysis result

@@ -25,13 +25,13 @@ import org.junit.Test
 import net.gini.android.capture.R as CaptureR
 
 /**
- * The Xray folder "/Banking Project/Help menu" (PP-3243…PP-3253, ticket PP-3885): the help menu
+ * The Xray folder "/Banking Project/Help menu": the help menu
  * and its three sub-screens, each in English and in German, and the Back button of each screen.
  *
- * Feature "Help" (ticket PP-4163) adds:
- * - PP-2936: the help option with the example app's default help configuration (`test12`).
- * - PP-2937: every text of the photo tips screen, tip titles and descriptions (`test03`, `test05`).
- * - PP-2938: every row of the supported formats screen for the example app's default
+ * Feature "Help" adds:
+ * - the help option with the example app's default help configuration (`test12`).
+ * - every text of the photo tips screen, tip titles and descriptions (`test03`, `test05`).
+ * - every row of the supported formats screen for the example app's default
  *   configuration (`test06`, `test08`).
  *
  * Each test sets the example app's per-app language itself ([AppLocaleRule]), with
@@ -67,7 +67,7 @@ class HelpScreenTests {
     private val english = Locale.forLanguageTag(AppLocaleRule.ENGLISH)
     private val german = Locale.forLanguageTag(AppLocaleRule.GERMAN)
 
-    /** PP-3243: the help menu shows its title and the three options, in order. */
+    /** The help menu shows its title and the three options, in order. */
     @Test
     @AppLocale(AppLocaleRule.ENGLISH)
     fun test01_helpMenu_showsTitleAndThreeItems() {
@@ -75,7 +75,7 @@ class HelpScreenTests {
         helpScreen.assertHelpItems(helpItemTitles(english))
     }
 
-    /** PP-3244: Back on the help menu opens the camera screen. */
+    /** Back on the help menu opens the camera screen. */
     @Test
     @AppLocale(AppLocaleRule.ENGLISH)
     fun test02_helpMenu_back_opensCamera() {
@@ -85,8 +85,8 @@ class HelpScreenTests {
     }
 
     /**
-     * PP-3245: "Tips for best results from photos" in English.
-     * PP-2937: every text of the tips screen (tip titles and descriptions), in English.
+     * "Tips for best results from photos" in English, with every text of the tips screen (tip
+     * titles and descriptions).
      */
     @Test
     @AppLocale(AppLocaleRule.ENGLISH)
@@ -96,7 +96,7 @@ class HelpScreenTests {
         assertPhotoTipsContent(english)
     }
 
-    /** PP-3246: Back on the photo tips screen opens the help menu. */
+    /** Back on the photo tips screen opens the help menu. */
     @Test
     @AppLocale(AppLocaleRule.ENGLISH)
     fun test04_photoTips_back_opensHelpMenu() {
@@ -106,8 +106,8 @@ class HelpScreenTests {
     }
 
     /**
-     * PP-3247: "Tipps für beste Ergebnisse" in German.
-     * PP-2937: every text of the tips screen (tip titles and descriptions), in German.
+     * "Tipps für beste Ergebnisse" in German, with every text of the tips screen (tip titles and
+     * descriptions).
      */
     @Test
     @AppLocale(AppLocaleRule.GERMAN)
@@ -118,8 +118,8 @@ class HelpScreenTests {
     }
 
     /**
-     * PP-3248: "Supported formats" in English.
-     * PP-2938: every row the screen lists for the example app's default configuration, in English.
+     * "Supported formats" in English, with every row the screen lists for the example app's
+     * default configuration.
      */
     @Test
     @AppLocale(AppLocaleRule.ENGLISH)
@@ -130,7 +130,7 @@ class HelpScreenTests {
         assertSupportedFormatsContent(english, eInvoiceEnabled)
     }
 
-    /** PP-3249: Back on the supported formats screen opens the help menu. */
+    /** Back on the supported formats screen opens the help menu. */
     @Test
     @AppLocale(AppLocaleRule.ENGLISH)
     fun test07_supportedFormats_back_opensHelpMenu() {
@@ -140,8 +140,8 @@ class HelpScreenTests {
     }
 
     /**
-     * PP-3250: "Unterstützte Formate" in German.
-     * PP-2938: every row the screen lists for the example app's default configuration, in German.
+     * "Unterstützte Formate" in German, with every row the screen lists for the example app's
+     * default configuration.
      */
     @Test
     @AppLocale(AppLocaleRule.GERMAN)
@@ -152,7 +152,7 @@ class HelpScreenTests {
         assertSupportedFormatsContent(german, eInvoiceEnabled)
     }
 
-    /** PP-3251: "Import documents from other apps" in English. */
+    /** "Import documents from other apps" in English. */
     @Test
     @AppLocale(AppLocaleRule.ENGLISH)
     fun test09_fileImport_english() {
@@ -161,7 +161,7 @@ class HelpScreenTests {
         assertFileImportContent(english)
     }
 
-    /** PP-3252: Back on the file import screen opens the help menu. */
+    /** Back on the file import screen opens the help menu. */
     @Test
     @AppLocale(AppLocaleRule.ENGLISH)
     fun test10_fileImport_back_opensHelpMenu() {
@@ -170,7 +170,7 @@ class HelpScreenTests {
         backToHelpMenu(english)
     }
 
-    /** PP-3253: "Dokumente von anderen Apps importieren" in German. */
+    /** "Dokumente von anderen Apps importieren" in German. */
     @Test
     @AppLocale(AppLocaleRule.GERMAN)
     fun test11_fileImport_german() {
@@ -180,7 +180,7 @@ class HelpScreenTests {
     }
 
     /**
-     * PP-2936: with the example app's default help configuration (Configuration screen:
+     * With the example app's default help configuration (Configuration screen:
      * "supported formats screen" on, "custom help items" off) the camera screen shows the help
      * button, and it opens the help menu with exactly the three default options.
      *
@@ -260,7 +260,7 @@ class HelpScreenTests {
     }
 
     /**
-     * PP-2937: the tips in PhotoTipsAdapter's order, each a title then its description. Five tips,
+     * The tips in PhotoTipsAdapter's order, each a title then its description. Five tips,
      * because multi-page is on in the example app's default configuration. No header: the help
      * screen builds the adapter with `showHeader = false` (PhotoTipsHelpFragment), so
      * "Useful tips" (gc_useful_tips) is GONE there; it is only shown on the No results screen.
@@ -287,7 +287,7 @@ class HelpScreenTests {
     }
 
     /**
-     * PP-2938: the rows SupportedFormatsAdapter lists when the screen is opened from the help menu
+     * The rows SupportedFormatsAdapter lists when the screen is opened from the help menu
      * (`SupportedFormatsAdapter(false)`, not a QR code document), for the example app's default
      * configuration: file import on with PDF and images, QR code scanning on.
      *

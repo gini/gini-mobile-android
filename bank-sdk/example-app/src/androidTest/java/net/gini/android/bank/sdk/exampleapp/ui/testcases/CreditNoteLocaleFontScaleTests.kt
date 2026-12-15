@@ -10,7 +10,7 @@ import org.junit.Rule
 import org.junit.Test
 
 /**
- * The Credit Note warning in German and at 200 % font size (PP-3877), against the real backend
+ * The Credit Note warning in German and at 200 % font size, against the real backend
  * like [CreditNoteWarningTests].
  *
  * The app's language and the device font size are set by [AppLocaleRule] and [FontScaleRule]
@@ -41,8 +41,6 @@ class CreditNoteLocaleFontScaleTests : WarningBottomSheetTestBase() {
     val fontScaleRule = FontScaleRule()
 
     /**
-     * Xray: PP-2711.
-     *
      * The warning in German — "Überweisung abbrechen" and "Trotzdem fortfahren" — and "Trotzdem
      * fortfahren" continues to the extraction screen without an amount. The German counterpart of
      * `CreditNoteWarningTests.test6`, which cannot prove the German copy because it asserts
@@ -60,7 +58,7 @@ class CreditNoteLocaleFontScaleTests : WarningBottomSheetTestBase() {
         assertProceedResult()
     }
 
-    /** Xray: PP-2729. The English warning at 200 % font size; see the class KDoc for the scope. */
+    /** The English warning at 200 % font size; see the class KDoc for the scope. */
     @Test
     @FontScale(LARGEST_FONT_SCALE)
     @AppLocale(ENGLISH)
@@ -69,7 +67,7 @@ class CreditNoteLocaleFontScaleTests : WarningBottomSheetTestBase() {
     }
 
     /**
-     * Xray: PP-2730. The German warning at 200 % font size; see the class KDoc for the scope. The
+     * The German warning at 200 % font size; see the class KDoc for the scope. The
      * Xray case names the English labels; the German ones are what the SDK shows in German.
      */
     @Test

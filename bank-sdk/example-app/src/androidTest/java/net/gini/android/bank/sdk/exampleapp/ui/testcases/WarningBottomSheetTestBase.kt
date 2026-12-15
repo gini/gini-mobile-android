@@ -49,7 +49,7 @@ import java.util.Properties
  * here means the flow (and the mid-2028 fixture refresh, see [DueDateFixtures]) is
  * edited in one place.
  *
- * Stability assumptions (see specs/PP-3301-feature.md): the server-side /configurations
+ * Stability assumptions (see the specs folder): the server-side /configurations
  * flags must be enabled for the test client (verified 2026-08-17), and each test re-races
  * the /configurations fetch against the analysis round trip because clearPackageData
  * wipes the persisted flags — an intermittent "sheet never appeared" failure is a

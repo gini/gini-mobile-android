@@ -57,8 +57,6 @@ import org.junit.Test
 class CreditNoteMockBackendTests : WarningBottomSheetTestBase() {
 
     /**
-     * Xray: PP-3446.
-     *
      * Frontend ON + SDK ON — the warning is displayed with its full content.
      */
     @Test
@@ -73,8 +71,6 @@ class CreditNoteMockBackendTests : WarningBottomSheetTestBase() {
     }
 
     /**
-     * Xray: PP-3447.
-     *
      * Frontend ON + SDK OFF — no warning; the document is processed like an ordinary invoice.
      */
     @Test
@@ -88,8 +84,6 @@ class CreditNoteMockBackendTests : WarningBottomSheetTestBase() {
     }
 
     /**
-     * Xray: PP-3451.
-     *
      * Frontend OFF + SDK ON — no warning. Previously manual: there is no way to turn the server
      * flag off from a device.
      */
@@ -104,8 +98,6 @@ class CreditNoteMockBackendTests : WarningBottomSheetTestBase() {
     }
 
     /**
-     * Xray: PP-3452.
-     *
      * Frontend OFF + SDK OFF — no warning. Previously manual, for the same reason as test3.
      */
     @Test
@@ -182,9 +174,9 @@ class CreditNoteMockBackendTests : WarningBottomSheetTestBase() {
     }
 
     /**
-     * Xray: PP-2712, the plain-invoice path.
+     * The plain-invoice path.
      *
-     * The *scan* counterpart of `CreditNoteWarningTests.test2` (upload, PP-2713): with the SDK
+     * The *scan* counterpart of `CreditNoteWarningTests.test2` (upload): with the SDK
      * flag off, a photo of an ordinary invoice goes straight to the extraction screen with all
      * four payment fields filled.
      *

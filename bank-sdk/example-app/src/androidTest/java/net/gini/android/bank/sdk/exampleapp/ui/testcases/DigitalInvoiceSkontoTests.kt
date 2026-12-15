@@ -7,7 +7,7 @@ import org.junit.Test
 
 /**
  * The digital invoice screen when the invoice carries **both** line items and a skonto
- * discount — Xray smoke case TC-013 (PP-3428).
+ * discount — Xray smoke case TC-013.
  *
  * ## NOT RUN — excluded from every BrowserStack script
  *
