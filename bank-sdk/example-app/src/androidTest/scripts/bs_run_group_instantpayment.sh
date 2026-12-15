@@ -1,20 +1,20 @@
 #!/bin/bash
 set -e
 #
-# Instant Payment tests (PP-3891): the Xray folder "Instant Payment" (35 of its 36 cases;
-# PP-3015 is not automatable, see specs/PP-3891-feature.md). Two classes, and they fail for
+# Instant Payment tests: the Xray folder "Instant Payment" (35 of its 36 cases; one is not
+# automatable, see the Instant Payment spec in specs/). Two classes, and they fail for
 # different reasons — check which one is red first.
 #
 #   InstantPaymentTests              16 tests, REAL backend, flag ON (the example app's client):
 #                                    remittance slip, plain invoice, Return Assistant, Skonto,
 #                                    RA + Skonto and "Open with", each with the "Echtzeitüberweisung"
-#                                    box ticked, empty or missing, plus the editable field (PP-3004).
+#                                    box ticked, empty or missing, plus the editable field.
 #                                    The documents are instant_payment_*.{pdf,jpeg} plus test_image.jpeg
 #                                    and skonto_valid.jpeg; their expected values are in
 #                                    InstantPaymentFixtures. A failure that names a value or a route
 #                                    the API no longer returns is the API, not the SDK.
 #   InstantPaymentMockBackendTests   6 tests, canned backend (UiTestMockBackend), flag OFF and no
-#                                    instantPayment extraction (PP-3024 … PP-3037), plus the edited
+#                                    instantPayment extraction, plus the edited
 #                                    value in the transfer summary. A device cannot switch the
 #                                    backend flag off, which is why these need the mock.
 #

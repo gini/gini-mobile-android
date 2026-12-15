@@ -6,7 +6,7 @@ import org.junit.Assert.assertTrue
 
 /**
  * The `instantPayment` row of the example app's Extractions screen — the "Transfer Summary" of the
- * Xray Instant Payment cases (PP-3891). Built on [ExtractionScreen], which it only reads.
+ * Xray Instant Payment cases. Built on [ExtractionScreen], which it only reads.
  *
  * `ExtractionsActivity` always shows an `instantPayment` row for a SEPA result: it is one of the
  * seven fields of `editableSpecificExtractions`, and a missing one is added with the value `""`.

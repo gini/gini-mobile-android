@@ -343,7 +343,7 @@ data class UiTestMockClientConfiguration(
 )
 
 /**
- * The `instantPayment` extraction the mocked backend returns (PP-3891). [extractionValue] is the
+ * The `instantPayment` extraction the mocked backend returns. [extractionValue] is the
  * value the real backend sends for a remittance slip whose "Echtzeitüberweisung" box is ticked
  * (`"true"`) or empty (`"false"`); [ABSENT] leaves the key out, like a document without the box or
  * a backend whose Instant Payment flag is off.

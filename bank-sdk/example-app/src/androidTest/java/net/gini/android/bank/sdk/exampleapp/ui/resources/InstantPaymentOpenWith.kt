@@ -8,7 +8,7 @@ import net.gini.android.bank.sdk.exampleapp.test.getAssetFileStorageUri
 import net.gini.android.bank.sdk.exampleapp.ui.MainActivity
 
 /**
- * The "Import" entry of the Xray Instant Payment cases (PP-3021 … PP-3023, PP-3036, PP-3037): a
+ * The "Import" entry of the Xray Instant Payment cases: a
  * document opened in the example app from another app ("Open with"), i.e. an `ACTION_VIEW` intent
  * to [MainActivity], which configures the Bank SDK and starts it with the document.
  *

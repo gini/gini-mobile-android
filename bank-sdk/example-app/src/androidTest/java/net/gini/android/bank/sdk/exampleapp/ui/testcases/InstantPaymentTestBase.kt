@@ -20,7 +20,7 @@ import org.junit.Rule
 import java.util.regex.Pattern
 
 /**
- * Shared setup of the Xray Instant Payment suites (PP-3891): [InstantPaymentTests] against the
+ * Shared setup of the Xray Instant Payment suites: [InstantPaymentTests] against the
  * real backend and [InstantPaymentMockBackendTests] against
  * [net.gini.android.bank.sdk.exampleapp.uitestsupport.UiTestMockBackend].
  *

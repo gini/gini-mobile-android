@@ -112,7 +112,7 @@ run_group "skontora" \
   SkontoReturnAssistantTests \
   SkontoReturnAssistantMockBackendTests
 
-# Instant Payment (PP-3891): real backend with the flag on, the mock for the flag off.
+# Instant Payment: real backend with the flag on, the mock for the flag off.
 run_group "instantpayment" \
   InstantPaymentTests \
   InstantPaymentMockBackendTests

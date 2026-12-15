@@ -13,17 +13,17 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * The "Instant Payment disabled" half of the Xray folder "Instant Payment" (PP-3891), driven by
+ * The "Instant Payment disabled" half of the Xray folder "Instant Payment", driven by
  * [UiTestMockBackend]. The enabled half runs against the real API in [InstantPaymentTests].
  *
- * | Xray | Document type | Test |
- * |---|---|---|
- * | PP-3024, PP-3025, PP-3032, PP-3033 | remittance slip / plain invoice | [test01_disabled_invoice_showsBlank] |
- * | PP-3026, PP-3029 | Return Assistant | [test02_disabled_returnAssistant_showsBlank] |
- * | PP-3027, PP-3028 | Skonto | [test03_disabled_skonto_showsBlank] |
- * | PP-3030, PP-3031 | Return Assistant + Skonto | [test04_disabled_returnAssistantSkonto_showsBlank] |
- * | PP-3036, PP-3037 | imported ("Open with") | [test05_disabled_openWith_showsBlank] |
- * | — (spec R6a) | the edited value reaches the feedback | [test06_editedValue_isSentInTransferSummary] |
+ * | Document type | Test |
+ * |---|---|
+ * | remittance slip / plain invoice | [test01_disabled_invoice_showsBlank] |
+ * | Return Assistant | [test02_disabled_returnAssistant_showsBlank] |
+ * | Skonto | [test03_disabled_skonto_showsBlank] |
+ * | Return Assistant + Skonto | [test04_disabled_returnAssistantSkonto_showsBlank] |
+ * | imported ("Open with") | [test05_disabled_openWith_showsBlank] |
+ * | the edited value reaches the feedback (spec R6a) | [test06_editedValue_isSentInTransferSummary] |
  *
  * ## Why the mock, and what these tests do not prove
  *
@@ -43,7 +43,7 @@ import org.junit.Test
 class InstantPaymentMockBackendTests : InstantPaymentTestBase() {
 
     /**
-     * PP-3024, PP-3025, PP-3032, PP-3033: flag off, a remittance slip or plain invoice — with or
+     * Flag off, a remittance slip or plain invoice — with or
      * without the box. The row is blank and editable, and the transfer summary carries no
      * `instantPayment`. Matches Xray (client side; see the class KDoc).
      */
@@ -61,14 +61,14 @@ class InstantPaymentMockBackendTests : InstantPaymentTestBase() {
         )
     }
 
-    /** PP-3026, PP-3029: flag off, a Return Assistant invoice. Blank after the RA. Matches Xray. */
+    /** Flag off, a Return Assistant invoice. Blank after the RA. Matches Xray. */
     @Test
     fun test02_disabled_returnAssistant_showsBlank() {
         armDisabled(UiTestMockScenario.RETURN_ASSISTANT)
         assertCase(ANY_IMAGE, Entry.IMAGE_UPLOAD, listOf(FlowScreen.RETURN_ASSISTANT), InstantPaymentScreen.BLANK)
     }
 
-    /** PP-3027, PP-3028: flag off, a Skonto invoice. Blank after the Skonto screen. Matches Xray. */
+    /** Flag off, a Skonto invoice. Blank after the Skonto screen. Matches Xray. */
     @Test
     fun test03_disabled_skonto_showsBlank() {
         armDisabled(UiTestMockScenario.SKONTO)
@@ -76,7 +76,7 @@ class InstantPaymentMockBackendTests : InstantPaymentTestBase() {
     }
 
     /**
-     * PP-3030, PP-3031: flag off, a Return Assistant + Skonto invoice. The SDK opens the RA with
+     * Flag off, a Return Assistant + Skonto invoice. The SDK opens the RA with
      * its Skonto row — the mock's claimable discount, switched on — not the Skonto screen. Blank.
      * Matches Xray.
      */
@@ -92,7 +92,7 @@ class InstantPaymentMockBackendTests : InstantPaymentTestBase() {
         assertTrue("The claimable Skonto discount must be switched on", returnAssistantSkontoOn == true)
     }
 
-    /** PP-3036, PP-3037: flag off, a document opened from another app. Blank. Matches Xray. */
+    /** Flag off, a document opened from another app. Blank. Matches Xray. */
     @Test
     fun test05_disabled_openWith_showsBlank() {
         armDisabled(UiTestMockScenario.INVOICE)
@@ -105,8 +105,9 @@ class InstantPaymentMockBackendTests : InstantPaymentTestBase() {
     }
 
     /**
-     * Spec R6a (no Xray key of its own; backs PP-3004): flag on, the backend sends `true`, the user
-     * changes it to `false`, and the transfer summary reports `false`.
+     * Spec R6a (no Xray case of its own; backs
+     * [InstantPaymentTests.test16_instantPaymentRow_isEditable]): flag on, the backend sends
+     * `true`, the user changes it to `false`, and the transfer summary reports `false`.
      */
     @Test
     fun test06_editedValue_isSentInTransferSummary() {

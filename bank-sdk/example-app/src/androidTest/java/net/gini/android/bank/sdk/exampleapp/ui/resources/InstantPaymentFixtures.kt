@@ -1,14 +1,14 @@
 package net.gini.android.bank.sdk.exampleapp.ui.resources
 
 /**
- * The documents of the Xray Instant Payment suite (PP-3891) and the `instantPayment` value the
+ * The documents of the Xray Instant Payment suite and the `instantPayment` value the
  * real Gini API extracts from each one for the example app's client, which has the backend
  * Instant Payment flag on.
  *
  * The documents are mocked invoices that QA prepared for these cases (originals in the team's
  * `instant-payment-invoices` folder), downscaled to JPEG where the PNG was over 2 MB. The values
- * were measured against the real API on Pixel 9 and Pixel 10 Pro (specs/PP-3891-feature.md,
- * "Phase 0 results"). Two facts from that run shape the suite:
+ * were measured against the real API on Pixel 9 and Pixel 10 Pro (the Instant Payment spec in
+ * `specs/`, "Phase 0 results"). Two facts from that run shape the suite:
  * - **A document without the "Echtzeitüberweisung" box comes back `false`, never without the
  *   key.** So the Extractions screen shows `false` for it, where several Xray cases expect blank.
  * - The Skonto documents print 2024/2025 dates, so the SDK shows the "discount period has expired"
