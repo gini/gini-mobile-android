@@ -112,6 +112,11 @@ run_group "skontora" \
   SkontoReturnAssistantTests \
   SkontoReturnAssistantMockBackendTests
 
+# Instant Payment: real backend with the flag on, the mock for the flag off.
+run_group "instantpayment" \
+  InstantPaymentTests \
+  InstantPaymentMockBackendTests
+
 run_group "ingredientbrand" \
   IngredientBrandTests \
   IngredientBrandConfigurationTests \

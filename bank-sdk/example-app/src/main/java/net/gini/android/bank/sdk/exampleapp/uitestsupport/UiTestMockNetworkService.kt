@@ -39,7 +39,8 @@ internal class UiTestMockNetworkService(
     private val clientConfiguration: UiTestMockClientConfiguration,
     private val analysisDelayMillis: Long = 0,
     private val configurationFails: Boolean = false,
-    private val analysisFailure: UiTestMockAnalysisFailure = UiTestMockAnalysisFailure.GENERIC
+    private val analysisFailure: UiTestMockAnalysisFailure = UiTestMockAnalysisFailure.GENERIC,
+    private val instantPayment: UiTestMockInstantPayment = UiTestMockInstantPayment.ABSENT
 ) : GiniCaptureNetworkService {
 
     private val mainHandler = Handler(Looper.getMainLooper())
@@ -120,7 +121,7 @@ internal class UiTestMockNetworkService(
                 isReturnAssistantEnabled = clientConfiguration.returnAssistantEnabled,
                 isTransactionDocsEnabled = false,
                 isQrCodeEducationEnabled = clientConfiguration.qrCodeEducationEnabled,
-                isInstantPaymentEnabled = false,
+                isInstantPaymentEnabled = clientConfiguration.instantPaymentEnabled,
                 isEInvoiceEnabled = false,
                 amplitudeApiKey = "",
                 isSavePhotosLocallyEnabled = false,
@@ -162,7 +163,10 @@ internal class UiTestMockNetworkService(
         else -> invoiceExtractions()
     }
 
-    /** The plain invoice, plus `businessDocType` for the credit note scenarios. */
+    /**
+     * The plain invoice, plus `businessDocType` for the credit note scenarios and `instantPayment`
+     * when the test asked for one. The real backend sends `instantPayment` with entity `text`.
+     */
     private fun invoiceExtractions(): Map<String, GiniCaptureSpecificExtraction> {
         val extractions = linkedMapOf(
             "iban" to extraction("iban", "DE74700500000000028273", "iban"),
@@ -170,6 +174,9 @@ internal class UiTestMockNetworkService(
             "paymentPurpose" to extraction("paymentPurpose", "Backend mock UI test", "text"),
             "amountToPay" to extraction("amountToPay", AMOUNT_TO_PAY, "amount")
         )
+        instantPayment.extractionValue?.let { value ->
+            extractions["instantPayment"] = extraction("instantPayment", value, "text")
+        }
         if (scenario.isCreditNote) {
             // The exact value the SDK matches on — see BusinessDocType.fromString.
             extractions["businessDocType"] =
@@ -203,11 +210,14 @@ internal class UiTestMockNetworkService(
         UiTestMockScenario.FRAUD_COMBINED_WITH_SKONTO ->
             fraudSignals(listOf(qrSignal(), countrySignal())) + skontoDiscounts()
 
+        UiTestMockScenario.SKONTO -> skontoDiscounts()
+
         UiTestMockScenario.SKONTO_RETURN_ASSISTANT_EXPIRES_TODAY,
         UiTestMockScenario.SKONTO_RETURN_ASSISTANT_EXPIRED,
         UiTestMockScenario.SKONTO_RETURN_ASSISTANT_CASH_ONLY,
-        UiTestMockScenario.SKONTO_RETURN_ASSISTANT_CASH_TODAY -> {
-            val terms = scenario.skontoTerms()
+        UiTestMockScenario.SKONTO_RETURN_ASSISTANT_CASH_TODAY,
+        UiTestMockScenario.RETURN_ASSISTANT,
+        UiTestMockScenario.SKONTO_RETURN_ASSISTANT -> {
             // Two articles whose sum is the amount to pay, so the RA total starts at it.
             val lineItems = GiniCaptureCompoundExtraction(
                 "lineItems",
@@ -216,11 +226,20 @@ internal class UiTestMockNetworkService(
                     lineItem("UI test article 2", "UITEST-2", UiTestMockSkontoData.SECOND_LINE_ITEM_GROSS)
                 )
             )
-            mapOf("lineItems" to lineItems) + skontoDiscounts(
-                dueDateOffsetDays = terms.dueDateOffsetDays,
-                remainingDays = terms.remainingDays,
-                paymentMethod = terms.paymentMethod
-            )
+            mapOf("lineItems" to lineItems) + when (scenario) {
+                UiTestMockScenario.RETURN_ASSISTANT -> emptyMap()
+                // Claimable: the defaults of skontoDiscounts. With the calculated values, because
+                // "proceed" on the RA with Skonto on sends them in the transfer summary.
+                UiTestMockScenario.SKONTO_RETURN_ASSISTANT -> skontoDiscounts(withCalculatedValues = true)
+                else -> {
+                    val terms = scenario.skontoTerms()
+                    skontoDiscounts(
+                        dueDateOffsetDays = terms.dueDateOffsetDays,
+                        remainingDays = terms.remainingDays,
+                        paymentMethod = terms.paymentMethod
+                    )
+                }
+            }
         }
     }
 
@@ -373,7 +392,8 @@ object UiTestMockFraudData {
 private const val MOCK_AMOUNT_TO_PAY = "42.00:EUR"
 
 /**
- * The values of the Skonto + RA scenarios (`SKONTO_RETURN_ASSISTANT*`). Public so the
+ * The values of the Skonto + RA scenarios (`SKONTO_RETURN_ASSISTANT*`), also used by
+ * [UiTestMockScenario.RETURN_ASSISTANT] and [UiTestMockScenario.SKONTO]. Public so the
  * instrumented tests assert against the same constants the mock serves. The discount itself is
  * [UiTestMockFraudData.SKONTO_PERCENTAGE] and [UiTestMockFraudData.SKONTO_AMOUNT_TO_PAY], shared
  * with the fraud scenarios.
@@ -388,7 +408,10 @@ object UiTestMockSkontoData {
     /** The second line item's gross price. */
     const val SECOND_LINE_ITEM_GROSS = "12.00:EUR"
 
-    /** The days left to claim the discount in [UiTestMockScenario.SKONTO_RETURN_ASSISTANT_CASH_ONLY]. */
+    /**
+     * The days left to claim the discount in [UiTestMockScenario.SKONTO_RETURN_ASSISTANT_CASH_ONLY],
+     * and in the claimable [UiTestMockScenario.SKONTO] and [UiTestMockScenario.SKONTO_RETURN_ASSISTANT].
+     */
     const val REMAINING_DAYS = 14
 }
 
@@ -424,7 +447,8 @@ private const val PAYMENT_CASH = "Cash"
 private fun skontoDiscounts(
     dueDateOffsetDays: Int = UiTestMockSkontoData.REMAINING_DAYS,
     remainingDays: Int = UiTestMockSkontoData.REMAINING_DAYS,
-    paymentMethod: String = PAYMENT_UNSPECIFIED
+    paymentMethod: String = PAYMENT_UNSPECIFIED,
+    withCalculatedValues: Boolean = false
 ): Map<String, GiniCaptureCompoundExtraction> {
     val dueDate = Calendar.getInstance().apply {
         add(Calendar.DAY_OF_YEAR, dueDateOffsetDays)
@@ -441,6 +465,16 @@ private fun skontoDiscounts(
             extraction("skontoRemainingDays", remainingDays.toString(), "numeric"),
         "skontoPaymentMethod" to extraction("skontoPaymentMethod", paymentMethod, "text")
     )
+    if (withCalculatedValues) {
+        // The `*Calculated` values the real API adds next to the printed ones. The Return
+        // Assistant requires skontoPercentageDiscountedCalculated when it sends the Skonto transfer
+        // summary (DigitalInvoiceScreenPresenter.sendTransferSummary). Same values as printed.
+        discount["skontoPercentageDiscountedCalculated"] =
+            extraction("skontoPercentageDiscountedCalculated", UiTestMockFraudData.SKONTO_PERCENTAGE, "numeric")
+        discount["skontoAmountToPayCalculated"] =
+            extraction("skontoAmountToPayCalculated", UiTestMockFraudData.SKONTO_AMOUNT_TO_PAY, "amount")
+        discount["skontoDueDateCalculated"] = extraction("skontoDueDateCalculated", dueDate, "date")
+    }
     return mapOf(
         UiTestMockFraudData.SKONTO_DISCOUNTS_KEY to
             GiniCaptureCompoundExtraction(UiTestMockFraudData.SKONTO_DISCOUNTS_KEY, listOf(discount))
@@ -467,7 +501,10 @@ private val UiTestMockScenario.isCreditNote: Boolean
         UiTestMockScenario.SKONTO_RETURN_ASSISTANT_EXPIRES_TODAY,
         UiTestMockScenario.SKONTO_RETURN_ASSISTANT_EXPIRED,
         UiTestMockScenario.SKONTO_RETURN_ASSISTANT_CASH_ONLY,
-        UiTestMockScenario.SKONTO_RETURN_ASSISTANT_CASH_TODAY -> false
+        UiTestMockScenario.SKONTO_RETURN_ASSISTANT_CASH_TODAY,
+        UiTestMockScenario.RETURN_ASSISTANT,
+        UiTestMockScenario.SKONTO,
+        UiTestMockScenario.SKONTO_RETURN_ASSISTANT -> false
     }
 
 /** Whether the scenario serves the fraud invoice of `fraudInvoiceExtractions`. */
@@ -491,5 +528,8 @@ private val UiTestMockScenario.isFraudScenario: Boolean
         UiTestMockScenario.SKONTO_RETURN_ASSISTANT_EXPIRES_TODAY,
         UiTestMockScenario.SKONTO_RETURN_ASSISTANT_EXPIRED,
         UiTestMockScenario.SKONTO_RETURN_ASSISTANT_CASH_ONLY,
-        UiTestMockScenario.SKONTO_RETURN_ASSISTANT_CASH_TODAY -> false
+        UiTestMockScenario.SKONTO_RETURN_ASSISTANT_CASH_TODAY,
+        UiTestMockScenario.RETURN_ASSISTANT,
+        UiTestMockScenario.SKONTO,
+        UiTestMockScenario.SKONTO_RETURN_ASSISTANT -> false
     }
