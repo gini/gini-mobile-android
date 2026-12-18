@@ -12,7 +12,13 @@ class DefaultNetworkServicesProvider (internal val context: Context, internal va
 
     private var clientSecret: String? = null
     private var clientId: String? = null
-    private var useCustomHttpClient: Boolean = false
+
+    /**
+     * One shared client provider for every network service created here, so the
+     * capture network services and [giniBankAPI] use the same OkHttp configuration.
+     * `null` when the custom HTTP client is disabled.
+     */
+    private var customHttpClientProvider: CustomHttpClientProvider? = null
     
     var giniBankAPI: GiniBankAPI = bindGiniBankAPI(context, logger)
     var defaultNetworkServiceDebugEnabled: GiniCaptureDefaultNetworkService
@@ -27,7 +33,14 @@ class DefaultNetworkServicesProvider (internal val context: Context, internal va
     ) {
         this.clientId = clientId
         this.clientSecret = clientSecret
-        this.useCustomHttpClient = enableCustomHttpClient
+        this.customHttpClientProvider = if (enableCustomHttpClient) {
+            CustomHttpClientProvider(
+                enableDetailedLogging = true,
+                usePostQuantumTls = true
+            )
+        } else {
+            null
+        }
         
         logger.info("Reinitializing network services with custom HTTP client: $enableCustomHttpClient")
         
@@ -60,7 +73,9 @@ class DefaultNetworkServicesProvider (internal val context: Context, internal va
             clientId ?: clientIdAndSecret.first,
             clientSecret ?: clientIdAndSecret.second,
             "emailDomain"
-        ).build()
+        )
+            .apply { customHttpClientProvider?.let { setHttpClientProvider(it) } }
+            .build()
     }
     private fun createGiniCaptureNetworkServiceBuilder(
         context: Context,
@@ -77,13 +92,10 @@ class DefaultNetworkServicesProvider (internal val context: Context, internal va
             .setDocumentMetadata(getDocumentMetaData())
         
         // Check if custom HTTP client should be used
-        if (useCustomHttpClient) {
+        val provider = customHttpClientProvider
+        if (provider != null) {
             logger.info("Using CustomHttpClientProvider with trackable header")
-            builder.setHttpClientProvider(
-                CustomHttpClientProvider(
-                    enableDetailedLogging = true
-                )
-            )
+            builder.setHttpClientProvider(provider)
         } else {
             logger.info("Using default HTTP client")
         }

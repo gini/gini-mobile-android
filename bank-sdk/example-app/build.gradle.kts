@@ -215,6 +215,8 @@ dependencies {
     // For testing a released version
     //implementation "net.gini.android:gini-bank-sdk:3.3.0"
 
+    // Post-quantum TLS (X25519MLKEM768) for CustomHttpClientProvider
+    implementation(libs.conscrypt.android)
     implementation(libs.androidx.appcompat)
     implementation(libs.androidx.activity.ktx)
     implementation(libs.androidx.coordinatorlayout)
